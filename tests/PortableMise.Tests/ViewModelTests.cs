@@ -52,6 +52,9 @@ public static class ViewModelTests
         await ((AsyncCommand)vm.SaveSettingsCommand).ExecutionTask!;
         await rememberDuringSave;
         Check(vm.CloseBehaviorChoice == CloseBehavior.Tray && store.Saved?.AskBeforeClosing == false, "close preference is not lost during concurrent settings save");
+        // Saving settings re-configures the UI language from the profile ("auto" follows the OS culture);
+        // pin Chinese again so later text assertions are machine-independent.
+        UiText.Configure("zh-CN");
         await Execute(vm.UpdateAllCommand);
         Check(mise.SelfUpdates == 1 && mise.ToolUpdates == 1, "update all invokes both self-update and tool upgrade");
         vm.ToolSpecification = "python@3.13";
