@@ -255,7 +255,7 @@ public sealed partial class MainViewModel
             if (updateMise) { await mise.SelfUpdateAsync(s, Log, ct); s.LastMiseUpdateUtc = now; }
             if (updateTools) { await mise.UpgradeToolsAsync(s, Log, ct); s.LastToolsUpdateUtc = now; }
             await CommitSettingsAsync(s, ct);
-            if (updateMise || updateTools) await RefreshCoreAsync(s, ct);
+            if (updateMise || updateTools) { await RefreshCoreAsync(s, ct); await PruneAfterUpgradeAsync(s, ct); }
             if (updateApplication) { await CheckApplicationUpdateAsync(s, ct); if (HasAppUpdate) await StageApplicationUpdateAsync(s, ct); }
         });
     }

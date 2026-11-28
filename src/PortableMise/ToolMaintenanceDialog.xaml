@@ -87,6 +87,27 @@
                       Style="{StaticResource PrimaryButton}" IsEnabled="False" AutomationProperties.AutomationId="MaintenanceApplyButton" />
             </Grid>
             <TextBlock x:Name="OperationHint" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,12" />
+            <Grid Margin="0,2,0,0">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="{loc:Tr '历史版本自动清理'}" VerticalAlignment="Center" />
+              <CheckBox x:Name="AutoPruneToggle" Grid.Column="1" Content="{loc:Tr '升级后自动清理'}" Style="{StaticResource Switch}" Margin="16,0,0,0" VerticalAlignment="Center"
+                        Checked="OnAutoPruneToggled" Unchecked="OnAutoPruneToggled" IsChecked="False" AutomationProperties.AutomationId="AutoPruneToggle" />
+            </Grid>
+            <StackPanel x:Name="AutoPruneOptions" Orientation="Horizontal" Margin="0,10,0,0" Visibility="Collapsed">
+              <TextBlock Text="{loc:Tr '保留策略'}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" />
+              <ComboBox x:Name="PruneStrategyBox" Width="230" Margin="10,0,0,0" SelectionChanged="OnPruneStrategyChanged"
+                        AutomationProperties.Name="{loc:Tr '保留策略'}" AutomationProperties.AutomationId="PruneStrategyBox">
+                <ComboBoxItem Content="{loc:Tr '仅保留配置声明与使用中的版本'}" Tag="unused" />
+                <ComboBoxItem Content="{loc:Tr '每个工具保留最新 N 个版本'}" Tag="newest" />
+              </ComboBox>
+              <StackPanel x:Name="KeepCountFields" Orientation="Horizontal" Margin="10,0,0,0" Visibility="Collapsed">
+                <TextBox x:Name="KeepCountBox" Width="56" Text="1" TextAlignment="Center" AutomationProperties.Name="{loc:Tr '保留版本数'}" AutomationProperties.AutomationId="PruneKeepCountBox" TextChanged="OnKeepCountChanged" />
+                <TextBlock Text="{loc:Tr '个'}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="8,0,0,0" />
+              </StackPanel>
+            </StackPanel>
             <TextBox x:Name="OutputBox" Style="{StaticResource ConsoleText}" IsReadOnly="True" Height="100" Visibility="Collapsed"
                      TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                      AutomationProperties.Name="{loc:Tr '维护输出'}" AutomationProperties.AutomationId="MaintenanceOutputBox" />

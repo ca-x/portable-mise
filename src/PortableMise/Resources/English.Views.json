@@ -162,5 +162,18 @@
   "重试失败项": "Retry failed",
   "升级工具": "Upgrade tools",
   "请先选择要卸载的工具。": "Select a tool to uninstall first.",
-  "请先选择工具。": "Select a tool first."
+  "请先选择工具。": "Select a tool first.",
+  "历史版本自动清理": "Historical version cleanup",
+  "升级后自动清理": "Clean up after upgrades",
+  "保留策略": "Retention",
+  "仅保留配置声明与使用中的版本": "Keep only declared and in-use versions",
+  "每个工具保留最新 N 个版本": "Keep the newest N versions per tool",
+  "保留版本数": "Versions to keep",
+  "个": "",
+  "正在自动清理未使用的历史版本…": "Cleaning up unused versions…",
+  "历史版本清理完成。": "Historical versions cleaned up.",
+  "没有需要清理的历史版本。": "No historical versions need cleaning.",
+  "自动清理 {0} 个历史版本：{1}": "Auto-cleaned {0} historical versions: {1}",
+  "自动清理设置已保存。": "Auto-cleanup settings saved.",
+  "正在保存…": "Saving…"
 }

@@ -184,6 +184,10 @@
         </Border>
         <Border Style="{StaticResource Card}">
           <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
               <ColumnDefinition />
               <ColumnDefinition Width="Auto" />
@@ -193,24 +197,22 @@
               <TextBlock Text="{loc:Tr '磁盘占用'}" Style="{StaticResource SectionTitle}" Margin="9,0,0,0" VerticalAlignment="Center" />
             </StackPanel>
             <Button Grid.Column="1" Content="{loc:Tr '清理缓存'}" Command="{Binding ClearCacheCommand}" AutomationProperties.AutomationId="ClearCacheButton" />
-            <StackPanel Grid.ColumnSpan="2" Margin="0,14,0,0">
-              <Grid>
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="112" />
-                  <ColumnDefinition />
-                  <ColumnDefinition Width="112" />
-                  <ColumnDefinition />
-                  <ColumnDefinition Width="112" />
-                  <ColumnDefinition />
-                </Grid.ColumnDefinitions>
-                <TextBlock Text="{loc:Tr '工具'}" Foreground="{DynamicResource Muted}" />
-                <TextBlock Grid.Column="1" Text="{Binding ToolsDiskUsage}" FontWeight="SemiBold" />
-                <TextBlock Grid.Column="2" Text="{loc:Tr '缓存'}" Foreground="{DynamicResource Muted}" />
-                <TextBlock Grid.Column="3" Text="{Binding CacheDiskUsage}" FontWeight="SemiBold" />
-                <TextBlock Grid.Column="4" Text="{loc:Tr '状态'}" Foreground="{DynamicResource Muted}" />
-                <TextBlock Grid.Column="5" Text="{Binding StateDiskUsage}" FontWeight="SemiBold" />
-              </Grid>
-            </StackPanel>
+            <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0,14,0,0">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="112" />
+                <ColumnDefinition />
+                <ColumnDefinition Width="112" />
+                <ColumnDefinition />
+                <ColumnDefinition Width="112" />
+                <ColumnDefinition />
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="{loc:Tr '工具'}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{Binding ToolsDiskUsage}" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="2" Text="{loc:Tr '缓存'}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="3" Text="{Binding CacheDiskUsage}" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="4" Text="{loc:Tr '状态'}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="5" Text="{Binding StateDiskUsage}" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </Grid>
           </Grid>
         </Border>
         <TextBlock Text="{Binding LastOperation}" Style="{StaticResource Caption}" />

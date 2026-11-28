@@ -27,6 +27,11 @@ public sealed class AppSettings : INotifyPropertyChanged
     public bool StopOnInstallFailure { get; set; }
     public string Theme { get; set; } = "auto";
     public bool FirstRunCompleted { get; set; }
+    /// <summary>Automatically clean up historical tool versions after upgrades.</summary>
+    public bool AutoPruneVersions { get; set; }
+    /// <summary>"unused" runs mise prune; "newest" keeps the newest AutoPruneKeepCount versions per tool.</summary>
+    public string AutoPruneStrategy { get; set; } = "unused";
+    public int AutoPruneKeepCount { get; set; } = 1;
     public DateTimeOffset? LastToolsUpdateUtc { get; set; }
     public DateTimeOffset? LastMiseUpdateUtc { get; set; }
     public DateTimeOffset? LastApplicationCheckUtc { get; set; }

@@ -52,7 +52,7 @@ public sealed partial class MainViewModel
         RefreshCommand = Action("刷新环境状态", RefreshCoreAsync);
         UpgradeToolsCommand = Action("更新开发工具", async (s, ct) => { await mise.UpgradeToolsAsync(s, Log, ct); s.LastToolsUpdateUtc = DateTimeOffset.UtcNow; await CommitSettingsAsync(s, ct); await RefreshCoreAsync(s, ct); });
         UpdateMiseCommand = Action("更新 mise", async (s, ct) => { await mise.SelfUpdateAsync(s, Log, ct); s.LastMiseUpdateUtc = DateTimeOffset.UtcNow; await CommitSettingsAsync(s, ct); await RefreshCoreAsync(s, ct); });
-        UpdateAllCommand = Action("更新 mise 和工具", async (s, ct) => { await mise.SelfUpdateAsync(s, Log, ct); await SnapshotUpgradeAsync(s, ct); await mise.UpgradeToolsAsync(s, Log, ct); s.LastMiseUpdateUtc = s.LastToolsUpdateUtc = DateTimeOffset.UtcNow; await CommitSettingsAsync(s, ct); await RefreshCoreAsync(s, ct); NotifyUpgradeSnapshots(); });
+        UpdateAllCommand = Action("更新 mise 和工具", async (s, ct) => { await mise.SelfUpdateAsync(s, Log, ct); await SnapshotUpgradeAsync(s, ct); await mise.UpgradeToolsAsync(s, Log, ct); s.LastMiseUpdateUtc = s.LastToolsUpdateUtc = DateTimeOffset.UtcNow; await CommitSettingsAsync(s, ct); await RefreshCoreAsync(s, ct); await PruneAfterUpgradeAsync(s, ct); NotifyUpgradeSnapshots(); });
         TestProxyCommand = Action("测试代理连接", async (s, ct) => Log(await installer.TestProxyAsync(s, ct)));
         SaveSettingsCommand = Action("保存设置", async (s, ct) => {
             bool englishBefore = UiText.IsEnglish;

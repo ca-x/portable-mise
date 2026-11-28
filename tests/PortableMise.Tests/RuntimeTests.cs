@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Diagnostics;
 using PortableMise.Models;
 using PortableMise.Services;
+using PortableMise.ViewModels;
 
 namespace PortableMise.Tests;
 
@@ -83,6 +84,19 @@ public static class RuntimeTests
         Check(start.WorkingDirectory == paths.ConfigDirectory && start.Environment["MISE_DATA_DIR"] == paths.ToolsRoot, "mise runs from controlled config directory with portable environment");
         var direct = runtime.CreateStartInfo(new AppSettings { ProxyMode = ProxyMode.Disabled }, new[] { "version" });
         Check(!direct.Environment.ContainsKey("HTTPS_PROXY") && !direct.Environment.ContainsKey("HTTP_PROXY"), "disabled proxy removes inherited proxy settings from child");
+        // Auto-prune planner: keeps the newest N per tool plus active and declared versions.
+        var rows = new List<ToolInfo>
+        {
+            new("node", "20.1.0", false, true),
+            new("node", "22.9.0", true, true, "22"),
+            new("node", "18.0.0", false, true),
+            new("python", "3.12.1", false, true),
+            new("python", "3.13.0", false, true, "3.13"),
+        };
+        var targets = MainViewModel.VersionsToPruneForTests(rows, 1);
+        Check(targets.SequenceEqual(["node@20.1.0", "node@18.0.0", "python@3.12.1"]), "keep-newest planner prunes old versions while protecting active and declared ones");
+        var pruneAll = MainViewModel.VersionsToPruneForTests(rows, 10);
+        Check(pruneAll.Count == 0, "keep count above installed versions prunes nothing");
         var parsed = MiseService.ParseTools("{\"node\":[{\"version\":\"22.12.0\",\"active\":true,\"installed\":true,\"requested_version\":\"22\"}],\"python\":[{\"version\":\"3.13.1\",\"active\":false,\"installed\":true}]}");
         Check(parsed.Count == 2 && parsed.Single(t => t.Name == "node").Active && parsed.Single(t => t.Name == "python").Version == "3.13.1", "mise keyed tool JSON is parsed without inventing active versions");
         Check(parsed.Single(t => t.Name == "node").Status == ToolStatus.Active && parsed.Single(t => t.Name == "python").Status == ToolStatus.Installed,

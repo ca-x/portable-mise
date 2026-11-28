@@ -18,6 +18,7 @@
     <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="PortableMise.Tests" />
     <PackageReference Include="Tomlyn" Version="2.11.1" />
     <Resource Include="Assets\mise.ico" />
     <Resource Include="Assets\mise.png" />

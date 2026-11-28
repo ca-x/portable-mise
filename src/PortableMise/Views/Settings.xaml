@@ -119,7 +119,7 @@
               <Grid>
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="112" />
-                  <ColumnDefinition />
+                  <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="{loc:Tr '批量安装失败时'}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" />
                 <CheckBox Grid.Column="1" Content="{loc:Tr '遇到失败立即停止后续安装'}" IsChecked="{Binding StopOnInstallFailure,Mode=TwoWay}" Style="{StaticResource Switch}" VerticalAlignment="Center" AutomationProperties.AutomationId="StopOnFailureToggle" />

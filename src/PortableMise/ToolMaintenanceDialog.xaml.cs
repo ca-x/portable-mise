@@ -66,14 +66,71 @@ public partial class ToolMaintenanceDialog : Window
 
     public bool AppliedChanges { get; private set; }
 
-    public ToolMaintenanceDialog(AppPaths paths, AppSettings settings, IMiseService mise)
+    private readonly Func<AppSettings, Task>? persistSettings;
+
+    public ToolMaintenanceDialog(AppPaths paths, AppSettings settings, IMiseService mise, Func<AppSettings, Task>? persistSettings = null)
     {
         this.paths = paths;
         this.settings = settings.Copy();
         this.mise = mise;
+        this.persistSettings = persistSettings;
         InitializeComponent();
         Loaded += (_, _) => Controls.Motion.PlayFadeIn(this);
+        AutoPruneToggle.IsChecked = this.settings.AutoPruneVersions;
+        PruneStrategyBox.SelectedIndex = this.settings.AutoPruneStrategy == "newest" ? 1 : 0;
+        KeepCountBox.Text = Math.Clamp(this.settings.AutoPruneKeepCount, 1, 10).ToString();
+        UpdateAutoPruneOptions();
         OperationPicker.SelectedIndex = 0;
+    }
+
+    private void UpdateAutoPruneOptions()
+    {
+        bool enabled = AutoPruneToggle.IsChecked == true;
+        AutoPruneOptions.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
+        bool newest = (PruneStrategyBox.SelectedItem as ComboBoxItem)?.Tag as string == "newest";
+        KeepCountFields.Visibility = newest ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private async void OnAutoPruneToggled(object sender, RoutedEventArgs e)
+    {
+        UpdateAutoPruneOptions();
+        await PersistAutoPruneAsync();
+    }
+
+    private async void OnPruneStrategyChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (AutoPruneToggle is null) return;
+        UpdateAutoPruneOptions();
+        await PersistAutoPruneAsync();
+    }
+
+    private async void OnKeepCountChanged(object sender, TextChangedEventArgs e)
+    {
+        if (AutoPruneToggle is null || KeepCountBox is null) return;
+        await PersistAutoPruneAsync();
+    }
+
+    private async Task PersistAutoPruneAsync()
+    {
+        if (!IsLoaded) return;
+        bool enabled = AutoPruneToggle.IsChecked == true;
+        int keepCount = int.TryParse(KeepCountBox.Text, out var parsed) ? Math.Clamp(parsed, 1, 10) : 1;
+        string strategy = (PruneStrategyBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "unused";
+        if (settings.AutoPruneVersions == enabled && settings.AutoPruneStrategy == strategy && settings.AutoPruneKeepCount == keepCount) return;
+        settings.AutoPruneVersions = enabled;
+        settings.AutoPruneStrategy = strategy;
+        settings.AutoPruneKeepCount = keepCount;
+        if (persistSettings == null) return;
+        try
+        {
+            StatusText.Text = UiText.T("正在保存…");
+            await persistSettings(settings);
+            StatusText.Text = UiText.T("自动清理设置已保存。");
+        }
+        catch (Exception error)
+        {
+            StatusText.Text = ProxySupport.Sanitize(error.Message);
+        }
     }
 
     private Operation CurrentOperation => OperationPicker.SelectedValue switch

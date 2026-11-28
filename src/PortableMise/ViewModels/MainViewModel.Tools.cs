@@ -137,7 +137,7 @@ public sealed partial class MainViewModel
         LanguageMirrorsCommand = Action("语言镜像", OpenLanguageMirrorsAsync);
         ToolMaintenanceCommand = Action("工具配置与维护", async (settings, cancellationToken) =>
         {
-            var window = new ToolMaintenanceDialog(AppPaths.Resolve(settings, appDirectory), settings, mise)
+            var window = new ToolMaintenanceDialog(AppPaths.Resolve(settings, appDirectory), settings, mise, PersistSettingsAsync)
             {
                 Owner = System.Windows.Application.Current.MainWindow
             };
@@ -322,6 +322,83 @@ public sealed partial class MainViewModel
             ToolInstallLine = output;
     });
 
+    /// <summary>Persists preference edits made inside dialogs (e.g. the maintenance auto-prune switch).</summary>
+    public async Task PersistSettingsAsync(AppSettings configured)
+    {
+        configured.FirstRunCompleted = Settings.FirstRunCompleted;
+        await CommitSettingsAsync(configured, CancellationToken.None);
+    }
+
+    // ---------- Automatic historical-version cleanup (runs after upgrades when enabled) ----------
+
+    private async Task PruneAfterUpgradeAsync(AppSettings snapshot, CancellationToken cancellationToken)
+    {
+        if (!Settings.AutoPruneVersions) return;
+        if (Settings.AutoPruneStrategy == "newest")
+            await PruneKeepNewestAsync(snapshot, Math.Clamp(Settings.AutoPruneKeepCount, 1, 10), cancellationToken);
+        else
+            await PruneUnusedAsync(snapshot, cancellationToken);
+        await RefreshCoreAsync(snapshot, cancellationToken);
+    }
+
+    private async Task PruneUnusedAsync(AppSettings snapshot, CancellationToken cancellationToken)
+    {
+        Log(UiText.T("正在自动清理未使用的历史版本…"));
+        var result = await mise.RunAsync(snapshot, ["prune", "--tools", "--yes"], Log, cancellationToken);
+        result.EnsureSuccess();
+        Log(UiText.T("历史版本清理完成。"));
+    }
+
+    private async Task PruneKeepNewestAsync(AppSettings snapshot, int keepCount, CancellationToken cancellationToken)
+    {
+        var tools = await mise.GetToolsAsync(snapshot, cancellationToken);
+        var targets = VersionsToPrune(tools, keepCount);
+        if (targets.Count == 0)
+        {
+            Log(UiText.T("没有需要清理的历史版本。"));
+            return;
+        }
+        Log(UiText.F("自动清理 {0} 个历史版本：{1}", targets.Count, string.Join(UiText.T("、"), targets)));
+        foreach (var chunk in targets.Chunk(8))
+        {
+            var result = await mise.RunAsync(snapshot, ["uninstall", .. chunk], Log, cancellationToken);
+            result.EnsureSuccess();
+        }
+        Log(UiText.T("历史版本清理完成。"));
+    }
+
+    internal static IReadOnlyList<string> VersionsToPruneForTests(IReadOnlyList<ToolInfo> tools, int keepCount) => VersionsToPrune(tools, keepCount);
+
+    /// <summary>Pure planner: pick tool@version rows to remove so each tool keeps its newest `keepCount` installed
+    /// versions plus the active one and every version matching the declared request. Unparseable versions are kept.</summary>
+    internal static IReadOnlyList<string> VersionsToPrune(IReadOnlyList<ToolInfo> tools, int keepCount)
+    {
+        var targets = new List<string>();
+        foreach (var group in tools.Where(tool => tool.Installed).GroupBy(tool => tool.Name, StringComparer.OrdinalIgnoreCase))
+        {
+            var ordered = group.OrderByDescending(tool => ParseVersionKey(tool.Version)).ToList();
+            var requested = group.Where(tool => !string.IsNullOrWhiteSpace(tool.Requested)).Select(tool => tool.Requested.Trim()).ToList();
+            var keep = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var row in ordered.Take(keepCount)) keep.Add(row.Version);
+            foreach (var row in group.Where(tool => tool.Active)) keep.Add(row.Version);
+            foreach (var row in group.Where(tool => MatchesRequested(tool, requested))) keep.Add(row.Version);
+            targets.AddRange(ordered.Where(tool => tool.Installed && !keep.Contains(tool.Version)).Select(tool => tool.Name + "@" + tool.Version));
+        }
+        return targets;
+    }
+
+    private static bool MatchesRequested(ToolInfo tool, List<string> requested) =>
+        requested.Any(request => tool.Version == request
+            || tool.Version.StartsWith(request + ".", StringComparison.Ordinal)
+            || tool.Version.StartsWith(request + "-", StringComparison.Ordinal));
+
+    private static (bool Ok, Version Value) ParseVersionKey(string version)
+    {
+        string core = version.Split(['+', '-'])[0];
+        if (System.Version.TryParse(core, out var parsed)) return (true, parsed);
+        return (false, new Version(0, 0));
+    }
+
     // ---------- Upgrade preview, snapshot and rollback (FN-01) ----------
 
     private async Task PreviewUpgradeAsync(AppSettings snapshot, CancellationToken cancellationToken)
@@ -342,6 +419,7 @@ public sealed partial class MainViewModel
         snapshot.LastToolsUpdateUtc = DateTimeOffset.UtcNow;
         await CommitSettingsAsync(snapshot, cancellationToken);
         await RefreshCoreAsync(snapshot, cancellationToken);
+        await PruneAfterUpgradeAsync(snapshot, cancellationToken);
         NotifyUpgradeSnapshots();
         completionStatus = UiText.F("已升级 {0}。", SummarizeSpecs(selected));
     }
