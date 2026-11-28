@@ -387,29 +387,38 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Width="36">
+              <DataGridTemplateColumn Width="52">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate>
                     <Grid>
-                    <ToggleButton x:Name="RowMenuToggle" Width="26" Height="26" MinHeight="26" HorizontalAlignment="Center" Cursor="Hand"
+                    <ToggleButton x:Name="RowMenuToggle" Width="36" Height="30" MinHeight="30" HorizontalAlignment="Center" Cursor="Hand" Focusable="False"
                                   AutomationProperties.Name="{loc:Tr '工具操作'}" ToolTip="{loc:Tr '工具操作'}">
                       <ToggleButton.Template>
                         <ControlTemplate TargetType="ToggleButton">
                           <Grid>
-                            <Border x:Name="RowMenuVeil" Background="Transparent" CornerRadius="6" />
+                            <Border x:Name="RowMenuVeil" Background="{DynamicResource FieldFill}" CornerRadius="7" BorderBrush="{DynamicResource Hairline}" BorderThickness="1" />
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                           </Grid>
                           <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                              <Setter TargetName="RowMenuVeil" Property="Background" Value="{DynamicResource FieldFill}" />
+                              <Setter TargetName="RowMenuVeil" Property="Background" Value="{DynamicResource FieldHover}" />
+                              <Setter TargetName="RowMenuVeil" Property="BorderBrush" Value="{DynamicResource LineStrong}" />
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                              <Setter TargetName="RowMenuVeil" Property="Background" Value="{DynamicResource FieldFill}" />
+                              <Setter TargetName="RowMenuVeil" Property="Background" Value="{DynamicResource FieldHover}" />
+                              <Setter TargetName="RowMenuVeil" Property="BorderBrush" Value="{DynamicResource Accent}" />
                             </Trigger>
+                            <MultiDataTrigger>
+                              <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsKeyboardFocused,RelativeSource={RelativeSource Self}}" Value="True" />
+                                <Condition Binding="{Binding Path=(controls:FocusVisual.KeyboardNavigationActive),RelativeSource={RelativeSource AncestorType=Window}}" Value="True" />
+                              </MultiDataTrigger.Conditions>
+                              <Setter TargetName="RowMenuVeil" Property="BorderBrush" Value="{DynamicResource Accent}" />
+                            </MultiDataTrigger>
                           </ControlTemplate.Triggers>
                         </ControlTemplate>
                       </ToggleButton.Template>
-                      <controls:SvgIcon Data="{StaticResource IconMore}" Width="14" Height="14" />
+                      <controls:SvgIcon Data="{StaticResource IconMore}" Width="15" Height="15" Foreground="{DynamicResource Muted}" />
                     </ToggleButton>
                     <Popup IsOpen="{Binding IsChecked,ElementName=RowMenuToggle,Mode=TwoWay}" PlacementTarget="{Binding ElementName=RowMenuToggle}" Placement="Bottom" AllowsTransparency="True" StaysOpen="False" PopupAnimation="Fade" Focusable="False">
                       <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Hairline}" BorderThickness="1" CornerRadius="10" Padding="4" Margin="0,4,14,14" MinWidth="160" Effect="{DynamicResource PopupShadow}">
