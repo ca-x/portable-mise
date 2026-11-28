@@ -59,8 +59,12 @@ public static class ViewModelTests
         Check(mise.LastSpec == "python@3.13", "tool installation uses entered specification");
         Check(vm.StatusText.Contains(UiText.T("已安装")) && vm.ToolInstallStatus.Contains("python@3.13"),
             "tool install reports the specific tools that finished");
-        await Task.Delay(250);
-        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        var flushDeadline = DateTime.UtcNow.AddSeconds(5);
+        while (!vm.LogText.Contains(UiText.T("安装开发工具")) && DateTime.UtcNow < flushDeadline)
+        {
+            await Task.Delay(100);
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        }
         Check(vm.LogText.Contains(UiText.T("安装开发工具")), "buffered log lines flush to the terminal text");
         vm.ToolSpecification = "rust[mr_boxington=true]@stable mr-boxington go@1.26";
         vm.QueueToolsCommand.Execute(null);
