@@ -40,7 +40,7 @@
                 <ColumnDefinition Width="8" />
                 <ColumnDefinition Width="88" />
               </Grid.ColumnDefinitions>
-              <TextBlock Text="{loc:Tr '代理'}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:Tr '代理'}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" />
               <ComboBox Grid.Column="1" ItemsSource="{StaticResource ProxyModes}" SelectedItem="{Binding Settings.ProxyMode,Mode=TwoWay}" AutomationProperties.AutomationId="SetupProxyModeBox">
                 <ComboBox.ItemTemplate>
                   <DataTemplate>
@@ -69,10 +69,10 @@
             </Grid>
           </StackPanel>
         </Border>
-        <Border Background="{StaticResource AccentSoft}" BorderBrush="#D9E8FF" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16" Visibility="{Binding NeedsRestore,Converter={StaticResource BoolVisibility}}">
+        <Border Background="{DynamicResource AccentSoft}" BorderBrush="#D9E8FF" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16" Visibility="{Binding NeedsRestore,Converter={StaticResource BoolVisibility}}">
           <StackPanel Orientation="Horizontal">
-            <controls:SvgIcon Data="{StaticResource IconRotateCcw}" Width="15" Height="15" Foreground="{StaticResource AccentDeep}" VerticalAlignment="Center" />
-            <TextBlock Text="{loc:Tr '终端环境需要重新登记。'}" Foreground="{StaticResource AccentDeep}" Margin="9,0,0,0" VerticalAlignment="Center" />
+            <controls:SvgIcon Data="{StaticResource IconRotateCcw}" Width="15" Height="15" Foreground="{DynamicResource AccentDeep}" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:Tr '终端环境需要重新登记。'}" Foreground="{DynamicResource AccentDeep}" Margin="9,0,0,0" VerticalAlignment="Center" />
           </StackPanel>
         </Border>
         <Grid Margin="0,0,0,16">
@@ -105,7 +105,7 @@
                 <ColumnDefinition Width="112" />
                 <ColumnDefinition />
               </Grid.ColumnDefinitions>
-              <TextBlock Text="mise" Foreground="{StaticResource Muted}" />
+              <TextBlock Text="mise" Foreground="{DynamicResource Muted}" />
               <TextBlock Grid.Column="1" Text="{Binding ResolvedMiseDirectory}" FontFamily="{StaticResource MonoFont}" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip="{Binding ResolvedMiseDirectory}" />
             </Grid>
             <Grid Margin="0,16,0,0">
@@ -113,10 +113,105 @@
                 <ColumnDefinition Width="112" />
                 <ColumnDefinition />
               </Grid.ColumnDefinitions>
-              <TextBlock Text="{loc:Tr '工具'}" Foreground="{StaticResource Muted}" />
+              <TextBlock Text="{loc:Tr '工具'}" Foreground="{DynamicResource Muted}" />
               <TextBlock Grid.Column="1" Text="{Binding ResolvedToolsDirectory}" FontFamily="{StaticResource MonoFont}" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip="{Binding ResolvedToolsDirectory}" />
             </Grid>
           </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Card}" Visibility="{Binding HasHealthReport,Converter={StaticResource BoolVisibility}}">
+          <StackPanel>
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <StackPanel Orientation="Horizontal">
+                <controls:SvgIcon Data="{StaticResource IconZap}" Width="17" Height="17" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:Tr '环境检查'}" Style="{StaticResource SectionTitle}" Margin="9,0,0,0" VerticalAlignment="Center" />
+              </StackPanel>
+              <Button Grid.Column="1" Content="{loc:Tr '重新检查'}" Command="{Binding CheckEnvironmentCommand}" AutomationProperties.AutomationId="CheckEnvironmentButton" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding HealthItems}" Margin="0,14,0,0" AutomationProperties.AutomationId="HealthList">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="22" />
+                      <ColumnDefinition />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid VerticalAlignment="Center">
+                      <controls:SvgIcon Data="{StaticResource IconCheck}" Width="15" Height="15" Foreground="{DynamicResource Success}">
+                        <controls:SvgIcon.Style>
+                          <Style TargetType="controls:SvgIcon">
+                            <Setter Property="Visibility" Value="Visible" />
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding Passed}" Value="False">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                              </DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </controls:SvgIcon.Style>
+                      </controls:SvgIcon>
+                      <controls:SvgIcon Data="{StaticResource IconX}" Width="15" Height="15" Foreground="{DynamicResource Danger}">
+                        <controls:SvgIcon.Style>
+                          <Style TargetType="controls:SvgIcon">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding Passed}" Value="False">
+                                <Setter Property="Visibility" Value="Visible" />
+                              </DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </controls:SvgIcon.Style>
+                      </controls:SvgIcon>
+                    </Grid>
+                    <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                      <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding Suggestion}" Style="{StaticResource Caption}" FontSize="11" Margin="0,2,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Content="{loc:Tr '一键恢复'}" Command="{Binding DataContext.RestoreCommand,RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                            Style="{StaticResource PrimaryButton}" Height="30" MinHeight="30" Padding="12,4" VerticalAlignment="Center">
+                      <Button.Visibility>
+                        <Binding Path="CanRepair" Converter="{StaticResource BoolVisibility}" />
+                      </Button.Visibility>
+                    </Button>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Card}">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal">
+              <controls:SvgIcon Data="{StaticResource IconFolder}" Width="17" Height="17" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:Tr '磁盘占用'}" Style="{StaticResource SectionTitle}" Margin="9,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+            <Button Grid.Column="1" Content="{loc:Tr '清理缓存'}" Command="{Binding ClearCacheCommand}" AutomationProperties.AutomationId="ClearCacheButton" />
+            <StackPanel Grid.ColumnSpan="2" Margin="0,14,0,0">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="112" />
+                  <ColumnDefinition />
+                  <ColumnDefinition Width="112" />
+                  <ColumnDefinition />
+                  <ColumnDefinition Width="112" />
+                  <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{loc:Tr '工具'}" Foreground="{DynamicResource Muted}" />
+                <TextBlock Grid.Column="1" Text="{Binding ToolsDiskUsage}" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="2" Text="{loc:Tr '缓存'}" Foreground="{DynamicResource Muted}" />
+                <TextBlock Grid.Column="3" Text="{Binding CacheDiskUsage}" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="4" Text="{loc:Tr '状态'}" Foreground="{DynamicResource Muted}" />
+                <TextBlock Grid.Column="5" Text="{Binding StateDiskUsage}" FontWeight="SemiBold" />
+              </Grid>
+            </StackPanel>
+          </Grid>
         </Border>
         <TextBlock Text="{Binding LastOperation}" Style="{StaticResource Caption}" />
       </StackPanel>

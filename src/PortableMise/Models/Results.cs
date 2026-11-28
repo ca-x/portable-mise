@@ -22,5 +22,8 @@ public sealed record ProcessResult(int ExitCode, string StandardOutput, string S
         if (ExitCode != 0) throw new InvalidOperationException(UiText.F("mise 命令退出码为 {0}，请查看操作日志。", ExitCode));
     }
 }
+public sealed record OutdatedTool(string Name, string Requested, string Current, string Latest);
+public sealed record HealthItem(string Title, bool Passed, string Suggestion, bool CanRepair);
+public sealed record ThemeChoice(string Id, string Label);
 public sealed record AppRelease(string Version, string AssetName, Uri DownloadUrl, Uri ChecksumsUrl);
 public sealed record StagedAppUpdate(string FilePath, string Sha256, string Version);

@@ -213,6 +213,8 @@ public static class RuntimeTests
             return Task.FromResult(new ProcessResult(0, "", ""));
         }
         public Task UpgradeToolsAsync(AppSettings settings, Action<string>? log = null, CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task UpgradeToolsAsync(AppSettings settings, IReadOnlyList<string> toolNames, Action<string>? log = null, CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task<IReadOnlyList<OutdatedTool>> GetOutdatedAsync(AppSettings settings, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<OutdatedTool>>([]);
         public Task SelfUpdateAsync(AppSettings settings, Action<string>? log = null, CancellationToken cancellationToken = default) => Task.CompletedTask;
         public Task InstallToolAsync(AppSettings settings, string specification, Action<string>? log = null, CancellationToken cancellationToken = default) => Task.CompletedTask;
         public Task InstallToolsAsync(AppSettings settings, IReadOnlyList<ToolInstallRequest> requests, Action<string>? log = null, CancellationToken cancellationToken = default) => Task.CompletedTask;

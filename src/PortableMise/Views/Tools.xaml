@@ -9,14 +9,33 @@
       <Border Style="{StaticResource Card}" Margin="0,0,0,16">
         <StackPanel>
           <DockPanel Margin="0,0,0,14">
-            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
-              <Button Content="{loc:Tr '语言镜像'}" Command="{Binding LanguageMirrorsCommand}"
-                      Style="{StaticResource QuietButton}" Height="30" MinHeight="30" Padding="9,2" Margin="0,0,6,0"
-                      AutomationProperties.AutomationId="LanguageMirrorsButton" />
-              <Button Content="{loc:Tr '配置与维护'}" Command="{Binding ToolMaintenanceCommand}"
-                      Style="{StaticResource QuietButton}" Height="30" MinHeight="30" Padding="9,2"
-                      AutomationProperties.AutomationId="ToolMaintenanceButton" />
-            </StackPanel>
+            <ToggleButton DockPanel.Dock="Right" x:Name="ToolsMoreToggle" Height="30" MinHeight="30" Width="34" AutomationProperties.AutomationId="ToolsMoreButton" AutomationProperties.Name="{loc:Tr '更多'}" ToolTip="{loc:Tr '更多'}">
+              <ToggleButton.Template>
+                <ControlTemplate TargetType="ToggleButton">
+                  <Grid>
+                    <Border x:Name="MoreVeil" Background="{DynamicResource FieldFill}" CornerRadius="7" />
+                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Grid>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                      <Setter TargetName="MoreVeil" Property="Background" Value="{DynamicResource FieldHover}" />
+                    </Trigger>
+                    <Trigger Property="IsChecked" Value="True">
+                      <Setter TargetName="MoreVeil" Property="Background" Value="{DynamicResource FieldHover}" />
+                    </Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </ToggleButton.Template>
+              <controls:SvgIcon Data="{StaticResource IconMore}" Width="15" Height="15" />
+            </ToggleButton>
+            <Popup IsOpen="{Binding IsChecked,ElementName=ToolsMoreToggle,Mode=TwoWay}" PlacementTarget="{Binding ElementName=ToolsMoreToggle}" Placement="Bottom" AllowsTransparency="True" StaysOpen="False" PopupAnimation="Fade" Focusable="False">
+              <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Hairline}" BorderThickness="1" CornerRadius="10" Padding="4" Margin="0,4,14,14" MinWidth="150" Effect="{DynamicResource PopupShadow}">
+                <StackPanel>
+                  <Button Content="{loc:Tr '语言镜像'}" Command="{Binding LanguageMirrorsCommand}" Style="{StaticResource QuietButton}" HorizontalContentAlignment="Left" Padding="12,8" Height="34" MinHeight="34" Foreground="{DynamicResource Ink}" AutomationProperties.AutomationId="LanguageMirrorsButton" controls:PopupCloser.CloseOnClick="True" />
+                  <Button Content="{loc:Tr '配置与维护'}" Command="{Binding ToolMaintenanceCommand}" Style="{StaticResource QuietButton}" HorizontalContentAlignment="Left" Padding="12,8" Height="34" MinHeight="34" Foreground="{DynamicResource Ink}" AutomationProperties.AutomationId="ToolMaintenanceButton" controls:PopupCloser.CloseOnClick="True" />
+                </StackPanel>
+              </Border>
+            </Popup>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
               <controls:SvgIcon Data="{StaticResource IconListPlus}" Width="17" Height="17" VerticalAlignment="Center" />
               <TextBlock Text="{loc:Tr '安装队列'}" Style="{StaticResource SectionTitle}" Margin="9,0,0,0" VerticalAlignment="Center" />
@@ -27,15 +46,17 @@
               <ColumnDefinition Width="*" />
               <ColumnDefinition Width="Auto" />
               <ColumnDefinition Width="Auto" />
-              <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <Grid>
-              <TextBox Text="{Binding ToolSpecification,UpdateSourceTrigger=PropertyChanged}"
+              <TextBox x:Name="ToolSpecificationBox" Text="{Binding ToolSpecification,UpdateSourceTrigger=PropertyChanged}"
                        FontFamily="{StaticResource MonoFont}" AutomationProperties.AutomationId="ToolSpecificationBox"
                        AutomationProperties.Name="{loc:Tr '工具规格，回车加入队列'}">
-                <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding QueueToolsCommand}" /></TextBox.InputBindings>
+                <TextBox.InputBindings>
+                  <KeyBinding Key="Enter" Command="{Binding SmartEnterCommand}" />
+                  <KeyBinding Key="Escape" Command="{Binding CloseCompletionCommand}" />
+                </TextBox.InputBindings>
               </TextBox>
-              <TextBlock Text="{loc:Tr '例如 node@lts，回车添加'}" Foreground="{StaticResource MutedLight}" Margin="13,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
+              <TextBlock Text="{loc:Tr '例如 node@lts，回车添加'}" Foreground="{DynamicResource MutedLight}" Margin="13,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
                 <TextBlock.Style>
                   <Style TargetType="TextBlock">
                     <Setter Property="Visibility" Value="Collapsed" />
@@ -47,6 +68,38 @@
                   </Style>
                 </TextBlock.Style>
               </TextBlock>
+              <Popup IsOpen="{Binding IsSpecCompletionOpen,Mode=TwoWay}" Placement="Bottom" PlacementTarget="{Binding ElementName=ToolSpecificationBox}" AllowsTransparency="True" StaysOpen="False" PopupAnimation="Fade" Focusable="False" MaxWidth="360">
+                <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Hairline}" BorderThickness="1" CornerRadius="10" Padding="4" Margin="0,4,14,14" Effect="{DynamicResource PopupShadow}">
+                  <ListBox ItemsSource="{Binding SpecCompletions}" SelectedIndex="{Binding CompletionIndex,Mode=TwoWay}"
+                           BorderThickness="0" Background="Transparent" Padding="0"
+                           AutomationProperties.AutomationId="SpecCompletionList">
+                    <ListBox.ItemContainerStyle>
+                      <Style TargetType="ListBoxItem">
+                        <Setter Property="Template">
+                          <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                              <Border x:Name="ItemFrame" CornerRadius="6" Padding="10,6" Background="Transparent" Margin="0,1">
+                                <StackPanel>
+                                  <TextBlock Text="{Binding Title}" FontFamily="{StaticResource MonoFont}" FontSize="12" Foreground="{DynamicResource Ink}" />
+                                  <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                              </Border>
+                              <ControlTemplate.Triggers>
+                                <Trigger Property="IsSelected" Value="True">
+                                  <Setter TargetName="ItemFrame" Property="Background" Value="{DynamicResource AccentSoft}" />
+                                </Trigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                  <Setter TargetName="ItemFrame" Property="Background" Value="{DynamicResource AccentSoft}" />
+                                </Trigger>
+                              </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                          </Setter.Value>
+                        </Setter>
+                      </Style>
+                    </ListBox.ItemContainerStyle>
+                  </ListBox>
+                </Border>
+              </Popup>
             </Grid>
             <Button Grid.Column="1" Command="{Binding QueueToolsCommand}" Margin="8,0,0,0"
                     AutomationProperties.AutomationId="QueueToolsButton" MinWidth="76">
@@ -55,10 +108,7 @@
                 <TextBlock Text="{loc:Tr '添加'}" />
               </StackPanel>
             </Button>
-            <ComboBox Grid.Column="2" Width="128" Margin="8,0,0,0" ItemsSource="{Binding CoreLanguageChoices}"
-                      DisplayMemberPath="Label" SelectedItem="{Binding SelectedLanguage,Mode=TwoWay}"
-                      AutomationProperties.AutomationId="OfficialLanguagePicker" AutomationProperties.Name="{loc:Tr '添加官方核心语言'}" />
-            <Button Grid.Column="3" Command="{Binding InstallToolCommand}" Style="{StaticResource PrimaryButton}"
+            <Button Grid.Column="2" Command="{Binding InstallToolCommand}" Style="{StaticResource PrimaryButton}"
                     Margin="8,0,0,0" AutomationProperties.AutomationId="InstallToolButton">
               <StackPanel Orientation="Horizontal">
                 <controls:SvgIcon Data="{StaticResource IconDownload}" Width="14" Height="14" Foreground="White" Margin="0,0,8,0" />
@@ -66,17 +116,107 @@
               </StackPanel>
             </Button>
           </Grid>
+          <TextBlock Text="{Binding SpecError}" FontSize="12" Margin="2,8,0,0" TextWrapping="Wrap"
+                     Foreground="{DynamicResource Danger}" AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="SpecErrorText">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock">
+                <Setter Property="Visibility" Value="Visible" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding SpecError}" Value="">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+          <TextBlock Text="{loc:Tr '常用：'}" Style="{StaticResource Caption}" Margin="2,10,0,0" />
+          <ItemsControl ItemsSource="{Binding QuickToolChoices}" Margin="0,8,0,0" AutomationProperties.AutomationId="QuickToolsRow">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Button Background="{DynamicResource QueueChip}" BorderThickness="0" Cursor="Hand" Height="30" MinHeight="30" Padding="12,4" Margin="0,0,8,8"
+                        Command="{Binding DataContext.EnqueueQuickToolCommand,RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding Id}"
+                        AutomationProperties.AutomationId="QuickToolChip">
+                  <StackPanel Orientation="Horizontal">
+                    <controls:SvgIcon Data="{StaticResource IconPlus}" Width="11" Height="11" Margin="0,0,5,0" />
+                    <TextBlock Text="{Binding Label}" FontSize="12" />
+                  </StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
           <ScrollViewer MaxHeight="200" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                         Visibility="{Binding HasQueuedTools,Converter={StaticResource BoolVisibility}}">
             <ItemsControl ItemsSource="{Binding QueuedTools}" Margin="0,12,0,0" AutomationProperties.AutomationId="ToolQueue">
               <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                  <Border Background="{StaticResource QueueChip}" CornerRadius="{StaticResource ChipRadius}" Margin="0,0,8,6" Padding="10,0,4,0"
-                          controls:Motion.FadeIn="True">
+                  <Border CornerRadius="{StaticResource ChipRadius}" Margin="0,0,8,6" Padding="10,0,4,0" controls:Motion.FadeIn="True" ToolTip="{Binding ErrorSummary}">
+                    <Border.Style>
+                      <Style TargetType="Border">
+                        <Setter Property="Background" Value="{DynamicResource QueueChip}" />
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding State}" Value="Failed">
+                            <Setter Property="Background" Value="{DynamicResource DangerSoft}" />
+                          </DataTrigger>
+                          <DataTrigger Binding="{Binding State}" Value="Succeeded">
+                            <Setter Property="Background" Value="{DynamicResource SuccessSoft}" />
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </Border.Style>
                     <StackPanel Orientation="Horizontal">
                       <TextBlock Text="{Binding Label}" MaxWidth="270" TextTrimming="CharacterEllipsis" ToolTip="{Binding Label}"
                                  VerticalAlignment="Center" FontFamily="{StaticResource MonoFont}" FontSize="12" />
+                      <Grid Margin="6,0,2,0" VerticalAlignment="Center">
+                        <Border RenderTransformOrigin="0.5,0.5" Visibility="Collapsed">
+                          <Border.RenderTransform><RotateTransform /></Border.RenderTransform>
+                          <Border.Style>
+                            <Style TargetType="Border">
+                              <Setter Property="Visibility" Value="Collapsed" />
+                              <Style.Triggers>
+                                <DataTrigger Binding="{Binding State}" Value="Running">
+                                  <Setter Property="Visibility" Value="Visible" />
+                                  <DataTrigger.EnterActions>
+                                    <BeginStoryboard>
+                                      <Storyboard RepeatBehavior="Forever">
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" From="0" To="360" Duration="0:0:0.9" />
+                                      </Storyboard>
+                                    </BeginStoryboard>
+                                  </DataTrigger.EnterActions>
+                                </DataTrigger>
+                              </Style.Triggers>
+                            </Style>
+                          </Border.Style>
+                          <controls:SvgIcon Data="{StaticResource IconRefreshCw}" Width="13" Height="13" Foreground="{DynamicResource Accent}" />
+                        </Border>
+                        <Border Visibility="Collapsed">
+                          <Border.Style>
+                            <Style TargetType="Border">
+                              <Setter Property="Visibility" Value="Collapsed" />
+                              <Style.Triggers>
+                                <DataTrigger Binding="{Binding State}" Value="Succeeded">
+                                  <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                              </Style.Triggers>
+                            </Style>
+                          </Border.Style>
+                          <controls:SvgIcon Data="{StaticResource IconCheck}" Width="13" Height="13" Foreground="{DynamicResource Success}" />
+                        </Border>
+                        <Border Visibility="Collapsed">
+                          <Border.Style>
+                            <Style TargetType="Border">
+                              <Setter Property="Visibility" Value="Collapsed" />
+                              <Style.Triggers>
+                                <DataTrigger Binding="{Binding State}" Value="Failed">
+                                  <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                              </Style.Triggers>
+                            </Style>
+                          </Border.Style>
+                          <controls:SvgIcon Data="{StaticResource IconX}" Width="13" Height="13" Foreground="{DynamicResource Danger}" />
+                        </Border>
+                      </Grid>
                       <Button Style="{StaticResource QuietButton}" Width="28" Height="28" MinHeight="28" Padding="4"
                               Command="{Binding DataContext.EditQueuedToolCommand,RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                               CommandParameter="{Binding}" AutomationProperties.Name="{loc:Tr '工具设置'}"
@@ -97,13 +237,17 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </ScrollViewer>
-          <Border Background="{StaticResource Console}" CornerRadius="8" MinHeight="44" Padding="12,5,6,5" Margin="0,12,0,0">
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="{loc:Tr '重试失败项'}" Command="{Binding RetryFailedToolsCommand}" IsEnabled="{Binding HasFailedQueuedTools}"
+                    AutomationProperties.AutomationId="RetryFailedButton" Visibility="{Binding HasFailedQueuedTools,Converter={StaticResource BoolVisibility}}" />
+          </StackPanel>
+          <Border Background="{DynamicResource Console}" CornerRadius="8" MinHeight="44" Padding="12,5,6,5" Margin="0,10,0,0">
             <Grid>
               <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
               <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
-                <TextBlock Text="{Binding ToolInstallStatus}" Foreground="{StaticResource ConsoleAccent}" FontSize="12"
+                <TextBlock Text="{Binding ToolInstallStatus}" Foreground="{DynamicResource ConsoleAccent}" FontSize="12"
                            FontFamily="{StaticResource MonoFont}" AutomationProperties.LiveSetting="Polite" />
-                <TextBlock Text="{Binding ToolInstallLine}" Foreground="{StaticResource ConsoleOutputInk}" FontSize="11"
+                <TextBlock Text="{Binding ToolInstallLine}" Foreground="{DynamicResource ConsoleOutputInk}" FontSize="11"
                            FontFamily="{StaticResource MonoFont}" TextTrimming="CharacterEllipsis"
                            AutomationProperties.AutomationId="ToolInstallLiveLine">
                   <TextBlock.Style>
@@ -113,10 +257,10 @@
                   </TextBlock.Style>
                 </TextBlock>
               </StackPanel>
-              <Button Grid.Column="1" Background="{StaticResource ConsoleControl}" BorderThickness="0" Width="32" Height="32" MinHeight="32" Padding="5"
+              <Button Grid.Column="1" Background="{DynamicResource ConsoleControl}" BorderThickness="0" Width="32" Height="32" MinHeight="32" Padding="5"
                       Command="{Binding ShowTerminalCommand}" AutomationProperties.Name="{loc:Tr '打开完整日志'}"
                       AutomationProperties.AutomationId="ToolInstallLogButton" ToolTip="{loc:Tr '打开完整日志'}">
-                <controls:SvgIcon Data="{StaticResource IconFileText}" Width="17" Height="17" Foreground="{StaticResource ConsoleAccent}" />
+                <controls:SvgIcon Data="{StaticResource IconFileText}" Width="17" Height="17" Foreground="{DynamicResource ConsoleAccent}" />
               </Button>
             </Grid>
           </Border>
@@ -147,7 +291,7 @@
             </TextBox>
             <controls:SvgIcon Data="{StaticResource IconSearch}" Width="14" Height="14" HorizontalAlignment="Left"
                               Margin="12,0,0,0" IsHitTestVisible="False" />
-            <TextBlock Text="{loc:Tr '搜索工具'}" Foreground="{StaticResource MutedLight}" Margin="34,0,0,0"
+            <TextBlock Text="{loc:Tr '搜索工具'}" Foreground="{DynamicResource MutedLight}" Margin="34,0,0,0"
                        VerticalAlignment="Center" IsHitTestVisible="False">
               <TextBlock.Style>
                 <Style TargetType="TextBlock">
@@ -174,30 +318,55 @@
             <TextBlock Text="{loc:Tr '刷新'}" />
           </StackPanel>
         </Button>
-        <Button Grid.Column="3" Command="{Binding UpgradeToolsCommand}" Margin="8,0,0,0" AutomationProperties.AutomationId="UpgradeToolsButton">
+        <Button Grid.Column="3" Command="{Binding UpgradeToolsPreviewCommand}" Margin="8,0,0,0" AutomationProperties.AutomationId="UpgradeToolsButton">
           <StackPanel Orientation="Horizontal">
             <controls:SvgIcon Data="{StaticResource IconCircleArrowUp}" Width="14" Height="14" Margin="0,0,6,0" />
             <TextBlock Text="{loc:Tr '升级全部工具'}" />
           </StackPanel>
         </Button>
       </Grid>
-      <Border Grid.Row="2" Background="{StaticResource Surface}" BorderBrush="{StaticResource Hairline}" BorderThickness="1" CornerRadius="{StaticResource CardRadius}" Padding="4,0,4,6" Effect="{StaticResource CardShadow}">
+      <Border Grid.Row="2" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Hairline}" BorderThickness="1" CornerRadius="{StaticResource CardRadius}" Padding="4,0,4,6" Effect="{StaticResource CardShadow}">
         <Grid>
           <DataGrid ItemsSource="{Binding FilteredTools}" AutomationProperties.AutomationId="ToolsTable">
+            <DataGrid.GroupStyle>
+              <GroupStyle>
+                <GroupStyle.ContainerStyle>
+                  <Style TargetType="GroupItem">
+                    <Setter Property="Template">
+                      <Setter.Value>
+                        <ControlTemplate TargetType="GroupItem">
+                          <StackPanel>
+                            <Border Background="{DynamicResource QueueChip}" CornerRadius="6" Padding="10,5" Margin="2,4,2,2" HorizontalAlignment="Left">
+                              <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
+                                <Border Background="{DynamicResource Surface}" CornerRadius="8" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                  <TextBlock Text="{Binding ItemCount}" FontSize="10" Foreground="{DynamicResource Muted}" />
+                                </Border>
+                              </StackPanel>
+                            </Border>
+                            <ItemsPresenter />
+                          </StackPanel>
+                        </ControlTemplate>
+                      </Setter.Value>
+                    </Setter>
+                  </Style>
+                </GroupStyle.ContainerStyle>
+              </GroupStyle>
+            </DataGrid.GroupStyle>
             <DataGrid.Columns>
-              <DataGridTextColumn Header="{loc:Tr '工具'}" Binding="{Binding Name}" Width="2*" />
-              <DataGridTextColumn Header="{loc:Tr '安装版本'}" Binding="{Binding Version}" Width="1.5*" />
-              <DataGridTextColumn Header="{loc:Tr '请求版本'}" Binding="{Binding Requested}" Width="1.3*" />
-              <DataGridTemplateColumn Header="{loc:Tr '状态'}" Width="1.3*">
+              <DataGridTextColumn Header="{loc:Tr '工具'}" Binding="{Binding Name}" Width="1.6*" />
+              <DataGridTextColumn Header="{loc:Tr '安装版本'}" Binding="{Binding Version}" Width="1.4*" />
+              <DataGridTextColumn Header="{loc:Tr '请求版本'}" Binding="{Binding Requested}" Width="1.2*" />
+              <DataGridTemplateColumn Header="{loc:Tr '状态'}" Width="1.1*">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate>
-                    <Border CornerRadius="6" Padding="9,3.5" HorizontalAlignment="Left" Margin="0,0,12,0">
+                    <Border CornerRadius="6" Padding="9,3.5" HorizontalAlignment="Left" Margin="0,0,10,0">
                       <Border.Style>
                         <Style TargetType="Border">
-                          <Setter Property="Background" Value="{StaticResource QueueChip}" />
+                          <Setter Property="Background" Value="{DynamicResource QueueChip}" />
                           <Style.Triggers>
                             <DataTrigger Binding="{Binding Status}" Value="Active">
-                              <Setter Property="Background" Value="{StaticResource AccentSoft}" />
+                              <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
                             </DataTrigger>
                           </Style.Triggers>
                         </Style>
@@ -205,16 +374,58 @@
                       <TextBlock Text="{Binding Status,Converter={StaticResource ToolStatusLabel}}" FontSize="11">
                         <TextBlock.Style>
                           <Style TargetType="TextBlock">
-                            <Setter Property="Foreground" Value="{StaticResource Muted}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Muted}" />
                             <Style.Triggers>
                               <DataTrigger Binding="{Binding Status}" Value="Active">
-                                <Setter Property="Foreground" Value="{StaticResource AccentDeep}" />
+                                <Setter Property="Foreground" Value="{DynamicResource AccentDeep}" />
                               </DataTrigger>
                             </Style.Triggers>
                           </Style>
                         </TextBlock.Style>
                       </TextBlock>
                     </Border>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Width="36">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <Grid>
+                    <ToggleButton x:Name="RowMenuToggle" Width="26" Height="26" MinHeight="26" HorizontalAlignment="Center" Cursor="Hand"
+                                  AutomationProperties.Name="{loc:Tr '工具操作'}" ToolTip="{loc:Tr '工具操作'}">
+                      <ToggleButton.Template>
+                        <ControlTemplate TargetType="ToggleButton">
+                          <Grid>
+                            <Border x:Name="RowMenuVeil" Background="Transparent" CornerRadius="6" />
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                          </Grid>
+                          <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                              <Setter TargetName="RowMenuVeil" Property="Background" Value="{DynamicResource FieldFill}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                              <Setter TargetName="RowMenuVeil" Property="Background" Value="{DynamicResource FieldFill}" />
+                            </Trigger>
+                          </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                      </ToggleButton.Template>
+                      <controls:SvgIcon Data="{StaticResource IconMore}" Width="14" Height="14" />
+                    </ToggleButton>
+                    <Popup IsOpen="{Binding IsChecked,ElementName=RowMenuToggle,Mode=TwoWay}" PlacementTarget="{Binding ElementName=RowMenuToggle}" Placement="Bottom" AllowsTransparency="True" StaysOpen="False" PopupAnimation="Fade" Focusable="False">
+                      <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Hairline}" BorderThickness="1" CornerRadius="10" Padding="4" Margin="0,4,14,14" MinWidth="160" Effect="{DynamicResource PopupShadow}">
+                        <StackPanel>
+                          <Button Content="{loc:Tr '设为全局默认'}" Style="{StaticResource QuietButton}" Foreground="{DynamicResource Ink}" HorizontalContentAlignment="Left" Padding="12,8" Height="34" MinHeight="34"
+                                  Command="{Binding DataContext.UseToolVersionCommand,RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" controls:PopupCloser.CloseOnClick="True" />
+                          <Button Content="{loc:Tr '卸载此版本…'}" Style="{StaticResource QuietButton}" Foreground="{DynamicResource Ink}" HorizontalContentAlignment="Left" Padding="12,8" Height="34" MinHeight="34"
+                                  Command="{Binding DataContext.UninstallToolCommand,RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" controls:PopupCloser.CloseOnClick="True" />
+                          <Button Content="{loc:Tr '打开安装目录'}" Style="{StaticResource QuietButton}" Foreground="{DynamicResource Ink}" HorizontalContentAlignment="Left" Padding="12,8" Height="34" MinHeight="34"
+                                  Command="{Binding DataContext.OpenToolFolderCommand,RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" controls:PopupCloser.CloseOnClick="True" />
+                          <Button Content="{loc:Tr '复制 tool@version'}" Style="{StaticResource QuietButton}" Foreground="{DynamicResource Ink}" HorizontalContentAlignment="Left" Padding="12,8" Height="34" MinHeight="34"
+                                  Command="{Binding DataContext.CopyToolSpecCommand,RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" controls:PopupCloser.CloseOnClick="True" />
+                        </StackPanel>
+                      </Border>
+                    </Popup>
+                    </Grid>
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
@@ -231,11 +442,11 @@
                 </Style.Triggers>
               </Style>
             </StackPanel.Style>
-            <Border Width="54" Height="54" CornerRadius="27" Background="{StaticResource AccentSoft}" HorizontalAlignment="Center">
-              <controls:SvgIcon Data="{StaticResource IconPackage}" Width="24" Height="24" Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <Border Width="54" Height="54" CornerRadius="27" Background="{DynamicResource AccentSoft}" HorizontalAlignment="Center">
+              <controls:SvgIcon Data="{StaticResource IconPackage}" Width="24" Height="24" Foreground="{DynamicResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <TextBlock Text="{loc:Tr '暂无工具'}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,14,0,6" />
-            <TextBlock Text="{loc:Tr '在上方输入 node@lts 等规格加入队列，点击「批量安装」即可。'}" Style="{StaticResource Caption}" TextAlignment="Center" />
+            <TextBlock Text="{loc:Tr '在上方输入 node@lts 等规格，或点击「常用」一键加入队列。'}" Style="{StaticResource Caption}" TextAlignment="Center" />
           </StackPanel>
         </Grid>
       </Border>

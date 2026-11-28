@@ -10,11 +10,19 @@ A macOS-grade Windows workbench: one integrated 64 px toolbar carries the app id
 - Existing files on a new device: show concise terminal registration status; one primary action is Restore environment.
 - Ready environment: one primary action updates mise and tools. Paths and installation details stay in Settings.
 - The 64 px command band aligns the app identity, current page, terminal action and window controls (minimize, maximize/restore, close). The 200 px rail separates the three main views (Environment, Tools, Settings) from Updates, with the selected item filled in action blue and white content, matching macOS Settings. The footer reports operation state and offers cancellation where applicable.
-- Tools starts with the install queue and keeps installed versions below. Enter queues tools, and the primary action submits a snapshot. The input stays usable during installation. The compact graphite status strip displays one state line and up to one recent-output line. Its terminal icon opens the complete log. Maintenance and export remain secondary.
+- Tools starts with the install queue and keeps installed versions below. Enter queues tools (Enter also commits a completion candidate first), the input offers registry-backed name completion and ls-remote version completion with live validation, and a quick-add row covers the core languages. Batch installs run item by item: each chip shows pending/running/succeeded/failed state, failures keep their chip with an error summary and a retry action, and a settings switch can stop the batch on first failure. The compact graphite status strip displays one state line and up to one recent-output line; its file-text icon opens the complete log, distinct from the terminal icon. Maintenance, mirrors and export live in the card's overflow menu.
+- Installed tools group by name with a count badge; each row exposes set-as-default, uninstall, open-folder and copy actions. Upgrades preview `mise outdated` in a selectable dialog and snapshot the workspace first; the latest snapshot can be rolled back from the Updates page.
+- Overview carries a health-check card (binary pair, terminal registration, config parse, proxy reachability with a one-click repair) and a disk-usage card for tools/cache/state with cache clearing.
+- First launch opens a three-step wizard (folders, network, quick languages) that ends in the workspace initialization; it can be reopened from Settings.
+
+## Themes
+
+Tokens live in Tokens.Light.xaml and Tokens.Dark.xaml with identical keys; ThemeManager swaps the tokens dictionary at runtime (settings: follow system / light / dark, with a UserPreference listener for auto). Every theme-dependent brush is referenced through DynamicResource — a StaticResource to a theme brush bakes the value at parse time and must never be reintroduced (this caused a real dark-mode bug). Focus-frame overlays animate Opacity, not Color, so transitions stay theme-agnostic. The tray menu restyles itself on theme change.
 
 ## Tokens
 
-- Canvas #F1F4F8, rail #F7F9FC, surface #FFFFFF, ink #172131, muted #535F70, hairline #E7ECF3, filled field #EFF2F7 (hover #E7ECF3).
+- Light: canvas #F1F4F8, rail #F7F9FC, surface #FFFFFF, ink #172131, muted #535F70, hairline #E7ECF3, filled field #EFF2F7 (hover #E7ECF3, focus #FFFFFF).
+- Dark: canvas #16191F, rail #1B1F27, surface #22262F, ink #E8EBF2, muted #9AA4B5, hairline #2C313C, filled field #2A303B (hover #333A48, focus #343C4B), hover shade #F5F7FA. The console stays graphite in both themes.
 - Action blue #2458C1, strong text accent #17438F, selected fill tint #EAF0FD. Success #2E8B5F marks ready states, danger #B92F39 marks invalid states. Graphite console #192230 with mint state text #A8E4CB and neutral output text #E3EBF5.
 - Typography: Segoe UI Variable Display with Segoe UI and Microsoft YaHei UI fallbacks; page title 22, sections 16, body 13, metadata 11–12. No custom font dependency.
 - Page edges 28 px, section gap 16 px, control gap 8 px. Radius scale: cards 12, controls and inputs 8, chips 14, popovers 10.

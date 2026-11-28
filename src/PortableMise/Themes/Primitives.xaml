@@ -13,7 +13,7 @@
           <Border x:Name="ItemFrame" CornerRadius="6" Padding="{TemplateBinding Padding}" Background="Transparent">
             <Grid>
               <Border x:Name="ItemSelectVeil" Background="{DynamicResource AccentSoft}" Opacity="0" CornerRadius="6" />
-              <Border x:Name="ItemVeil" Background="#E3EAF6" Opacity="0" CornerRadius="6" />
+              <Border x:Name="ItemVeil" Background="{DynamicResource FieldHover}" Opacity="0" CornerRadius="6" />
               <ContentPresenter />
             </Grid>
           </Border>
@@ -62,25 +62,24 @@
             <ToggleButton Focusable="False" IsChecked="{Binding IsDropDownOpen,RelativeSource={RelativeSource TemplatedParent},Mode=TwoWay}" ClickMode="Press">
               <ToggleButton.Template>
                 <ControlTemplate TargetType="ToggleButton">
-                  <Border x:Name="ToggleFrame" CornerRadius="{DynamicResource ControlRadius}">
-                    <Border.Background>
-                      <SolidColorBrush Color="#EFF2F7" />
-                    </Border.Background>
+                  <Grid>
+                    <Border Background="{DynamicResource FieldFill}" CornerRadius="{DynamicResource ControlRadius}" />
+                    <Border x:Name="ToggleHover" Background="{DynamicResource FieldHover}" CornerRadius="{DynamicResource ControlRadius}" Opacity="0" />
                     <ContentPresenter />
-                  </Border>
+                  </Grid>
                   <ControlTemplate.Triggers>
                     <Trigger Property="IsMouseOver" Value="True">
                       <Trigger.EnterActions>
                         <BeginStoryboard>
                           <Storyboard>
-                            <ColorAnimation Storyboard.TargetName="ToggleFrame" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" To="#E7ECF3" Duration="0:0:0.1" />
+                            <DoubleAnimation Storyboard.TargetName="ToggleHover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.1" />
                           </Storyboard>
                         </BeginStoryboard>
                       </Trigger.EnterActions>
                       <Trigger.ExitActions>
                         <BeginStoryboard>
                           <Storyboard>
-                            <ColorAnimation Storyboard.TargetName="ToggleFrame" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" To="#EFF2F7" Duration="0:0:0.14" />
+                            <DoubleAnimation Storyboard.TargetName="ToggleHover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.14" />
                           </Storyboard>
                         </BeginStoryboard>
                       </Trigger.ExitActions>
@@ -98,7 +97,7 @@
               </Grid>
             </ToggleButton>
             <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
-              <Border Background="White" BorderBrush="{DynamicResource Hairline}" BorderThickness="1" CornerRadius="10" Padding="4" Margin="0,3,14,14" MinWidth="{Binding ActualWidth,RelativeSource={RelativeSource TemplatedParent}}" Effect="{DynamicResource PopupShadow}">
+              <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Hairline}" BorderThickness="1" CornerRadius="10" Padding="4" Margin="0,3,14,14" MinWidth="{Binding ActualWidth,RelativeSource={RelativeSource TemplatedParent}}" Effect="{DynamicResource PopupShadow}">
                 <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}" CanContentScroll="True">
                   <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
                 </ScrollViewer>
@@ -242,7 +241,7 @@
     </Setter>
   </Style>
   <Style TargetType="ToolTip">
-    <Setter Property="Background" Value="#FDFDFE" />
+    <Setter Property="Background" Value="{DynamicResource Surface}" />
     <Setter Property="Foreground" Value="{DynamicResource Ink}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Hairline}" />
     <Setter Property="BorderThickness" Value="1" />
@@ -389,10 +388,7 @@
               <ColumnDefinition Width="20" />
               <ColumnDefinition />
             </Grid.ColumnDefinitions>
-            <Border x:Name="CheckFrame" Width="18" Height="18" CornerRadius="5" BorderThickness="1" Background="#FFFFFF" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
-              <Border.BorderBrush>
-                <SolidColorBrush Color="#DCE3EC" />
-              </Border.BorderBrush>
+            <Border x:Name="CheckFrame" Width="18" Height="18" CornerRadius="5" BorderThickness="1" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
               <Border.RenderTransform>
                 <ScaleTransform />
               </Border.RenderTransform>

@@ -30,6 +30,9 @@ public sealed partial class MainViewModel
     public ICommand OpenDocsCommand { get; private set; } = null!;
     public ICommand ClearLogsCommand { get; private set; } = null!;
     public ICommand ClearToolFilterCommand { get; private set; } = null!;
+    public ICommand CheckEnvironmentCommand { get; private set; } = null!;
+    public ICommand ClearCacheCommand { get; private set; } = null!;
+    public ICommand ShowFirstRunCommand { get; private set; } = null!;
     public ICommand ShowLicenseCommand { get; private set; } = null!;
     public ICommand ShowOverviewCommand { get; private set; } = null!;
     public ICommand ShowToolsCommand { get; private set; } = null!;
@@ -49,9 +52,16 @@ public sealed partial class MainViewModel
         RefreshCommand = Action("刷新环境状态", RefreshCoreAsync);
         UpgradeToolsCommand = Action("更新开发工具", async (s, ct) => { await mise.UpgradeToolsAsync(s, Log, ct); s.LastToolsUpdateUtc = DateTimeOffset.UtcNow; await CommitSettingsAsync(s, ct); await RefreshCoreAsync(s, ct); });
         UpdateMiseCommand = Action("更新 mise", async (s, ct) => { await mise.SelfUpdateAsync(s, Log, ct); s.LastMiseUpdateUtc = DateTimeOffset.UtcNow; await CommitSettingsAsync(s, ct); await RefreshCoreAsync(s, ct); });
-        UpdateAllCommand = Action("更新 mise 和工具", async (s, ct) => { await mise.SelfUpdateAsync(s, Log, ct); await mise.UpgradeToolsAsync(s, Log, ct); s.LastMiseUpdateUtc = s.LastToolsUpdateUtc = DateTimeOffset.UtcNow; await CommitSettingsAsync(s, ct); await RefreshCoreAsync(s, ct); });
+        UpdateAllCommand = Action("更新 mise 和工具", async (s, ct) => { await mise.SelfUpdateAsync(s, Log, ct); await SnapshotUpgradeAsync(s, ct); await mise.UpgradeToolsAsync(s, Log, ct); s.LastMiseUpdateUtc = s.LastToolsUpdateUtc = DateTimeOffset.UtcNow; await CommitSettingsAsync(s, ct); await RefreshCoreAsync(s, ct); NotifyUpgradeSnapshots(); });
         TestProxyCommand = Action("测试代理连接", async (s, ct) => Log(await installer.TestProxyAsync(s, ct)));
-        SaveSettingsCommand = Action("保存设置", async (s, ct) => { await CommitSettingsAsync(s, ct); await RefreshCoreAsync(s, ct); Log(UiText.T("设置已保存。")); });
+        SaveSettingsCommand = Action("保存设置", async (s, ct) => {
+            bool englishBefore = UiText.IsEnglish;
+            await CommitSettingsAsync(s, ct);
+            UiText.Configure(Settings.Language);
+            await RefreshCoreAsync(s, ct);
+            Log(UiText.T("设置已保存。"));
+            if (UiText.IsEnglish != englishBefore) LanguageChanged?.Invoke();
+        });
         InitializeToolCommands();
         RunMiseCommand = Action("运行 mise", async (s, ct) => { var result = await mise.RunAsync(s, CommandArguments.Parse(CommandText), Log, ct); result.EnsureSuccess(); });
         CheckAppUpdateCommand = Action("检查桌面程序更新", CheckApplicationUpdateAsync);
@@ -63,6 +73,15 @@ public sealed partial class MainViewModel
         OpenDocsCommand = new RelayCommand(() => TryAction(() => OpenLocation("https://mise.jdx.dev/installing-mise.html#windows")));
         ClearLogsCommand = new RelayCommand(() => { pendingLogLines.Clear(); LogText = ""; });
         ClearToolFilterCommand = new RelayCommand(() => ToolFilter = "", () => ToolFilter.Length > 0);
+        CheckEnvironmentCommand = Action("检查环境", CheckEnvironmentAsync);
+        ClearCacheCommand = Action("清理缓存", async (s, ct) =>
+        {
+            var result = await mise.RunAsync(s, ["cache", "clear", "--yes"], Log, ct);
+            result.EnsureSuccess();
+            ScheduleDiskUsage();
+            completionStatus = UiText.T("mise 缓存已清理。");
+        });
+        ShowFirstRunCommand = new RelayCommand(() => TryAction(ShowFirstRunAsync));
         ShowLicenseCommand = new RelayCommand(() => TryAction(ShowLicense));
         CancelCommand = new RelayCommand(() => operation?.Cancel(), () => IsBusy);
         ShowOverviewCommand = new RelayCommand(() => CurrentPage = 0);
@@ -72,6 +91,32 @@ public sealed partial class MainViewModel
         ShowSettingsCommand = new RelayCommand(() => CurrentPage = 4);
     }
     private void TryAction(Action action) { try { action(); } catch (Exception error) { ReportError(error); } }
+    public event Action? LanguageChanged;
+
+    private async void ShowFirstRunAsync()
+    {
+        if (!await FirstRunReady.WaitAsync(0)) return;
+        try
+        {
+            var wizard = new FirstRunDialog(this) { Owner = System.Windows.Application.Current.MainWindow };
+            wizard.ShowDialog();
+        }
+        finally { FirstRunReady.Release(); }
+    }
+
+    public async Task CompleteFirstRunAsync(AppSettings configured, IReadOnlyList<string> tools) => await RunOperationAsync("初始化工作区", async (s, ct) =>
+    {
+        configured.FirstRunCompleted = true;
+        await CommitSettingsAsync(configured, ct);
+        await installer.InstallAsync(s, Log, ct);
+        await terminal.RepairAsync(s, Log, ct);
+        await RefreshCoreAsync(s, ct);
+        if (tools.Count > 0)
+        {
+            AddToQueue(string.Join(" ", tools));
+            await InstallQueuedToolsAsync(s, ct);
+        }
+    });
     private static void OpenLocation(string location) => Process.Start(new ProcessStartInfo(location) { UseShellExecute = true });
     private static void ShowLicense()
     {

@@ -116,6 +116,41 @@ public sealed class MiseService(string appDirectory) : IMiseService
         result.EnsureSuccess();
     }
 
+    public async Task UpgradeToolsAsync(AppSettings settings, IReadOnlyList<string> toolNames, Action<string>? log = null, CancellationToken cancellationToken = default)
+    {
+        var arguments = new List<string> { "upgrade", "--yes" };
+        arguments.AddRange(toolNames);
+        var result = await RunAsync(settings, arguments, log, cancellationToken).ConfigureAwait(false);
+        result.EnsureSuccess();
+    }
+
+    public async Task<IReadOnlyList<OutdatedTool>> GetOutdatedAsync(AppSettings settings, CancellationToken cancellationToken = default)
+    {
+        if (!File.Exists(AppPaths.Resolve(settings, root).MiseExecutable)) return [];
+        var result = await RunAsync(settings, new[] { "outdated", "--json" }, cancellationToken: cancellationToken).ConfigureAwait(false);
+        result.EnsureSuccess();
+        return ParseOutdated(result.StandardOutput);
+    }
+
+    public static IReadOnlyList<OutdatedTool> ParseOutdated(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        var outdated = new List<OutdatedTool>();
+        if (document.RootElement.ValueKind != JsonValueKind.Object) return outdated;
+        foreach (var property in document.RootElement.EnumerateObject())
+        {
+            if (property.Value.ValueKind != JsonValueKind.Array) continue;
+            foreach (var item in property.Value.EnumerateArray())
+            {
+                if (!item.TryGetProperty("version", out var versionValue) || versionValue.ValueKind != JsonValueKind.String) continue;
+                if (!item.TryGetProperty("latest", out var latestValue) || latestValue.ValueKind != JsonValueKind.String) continue;
+                string requested = item.TryGetProperty("requested_version", out var requestedValue) && requestedValue.ValueKind == JsonValueKind.String ? requestedValue.GetString() ?? "" : "";
+                outdated.Add(new OutdatedTool(property.Name, requested, versionValue.GetString()!, latestValue.GetString()!));
+            }
+        }
+        return outdated.OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
     public async Task SelfUpdateAsync(AppSettings settings, Action<string>? log = null, CancellationToken cancellationToken = default)
     {
         var result = await RunAsync(settings, new[] { "self-update", "--yes" }, log, cancellationToken).ConfigureAwait(false);

@@ -24,6 +24,9 @@ public sealed class AppSettings : INotifyPropertyChanged
     public bool AutoUpdateMise { get; set; }
     public bool AutoUpdateApplication { get; set; }
     public int UpdateIntervalHours { get; set; } = 24;
+    public bool StopOnInstallFailure { get; set; }
+    public string Theme { get; set; } = "auto";
+    public bool FirstRunCompleted { get; set; }
     public DateTimeOffset? LastToolsUpdateUtc { get; set; }
     public DateTimeOffset? LastMiseUpdateUtc { get; set; }
     public DateTimeOffset? LastApplicationCheckUtc { get; set; }

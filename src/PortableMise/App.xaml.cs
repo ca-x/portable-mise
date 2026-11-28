@@ -41,32 +41,55 @@ public partial class App : System.Windows.Application
             }
             var settings = store.Load();
             UiText.Configure(settings.Language);
+            PortableMise.Theming.ThemeManager.Apply(settings.Theme);
             var mise = new MiseService(root);
             var terminal = new TerminalIntegration(root, mise);
             var installer = new MiseInstaller(root);
             var updater = new ApplicationUpdater(root);
             viewModel = new MainViewModel(root, settings, store, mise, installer, terminal, updater);
+            viewModel.LanguageChanged += RestartMainWindow;
             viewModel.ApplicationUpdateReady += async update => {
                 try { updater.LaunchApply(update); await RequestExitAsync(); }
                 catch (Exception error) { ShowError(error); }
             };
-            var window = new MainWindow { DataContext = viewModel };
-            MainWindow = window;
-            tray = new TrayController(ShowWindow, async () => await RequestExitAsync());
-            window.Closing += OnWindowClosing;
-            window.StateChanged += (_, _) => {
-                if (window.WindowState == WindowState.Minimized && viewModel.Settings.MinimizeToTray) window.Hide();
-            };
+            CreateMainWindow();
+            PortableMise.Theming.ThemeManager.ThemeChanged += () => Dispatcher.BeginInvoke(() => tray?.RefreshTheme());
+            PortableMise.Theming.ThemeManager.ListenForSystemChanges(() => viewModel.Settings.Theme, Dispatcher);
             DispatcherUnhandledException += (_, args) => { ShowError(args.Exception); args.Handled = true; };
             SessionEnding += (_, _) => { exiting = true; viewModel.CancelCommand.Execute(null); };
-            window.Show();
             await viewModel.InitializeAsync();
             updateTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
             updateTimer.Tick += async (_, _) => { if (viewModel != null && !shutdownStarted) await viewModel.CheckAutomaticUpdatesAsync(); };
             updateTimer.Start();
             await viewModel.CheckAutomaticUpdatesAsync();
+            if (!viewModel.Settings.FirstRunCompleted && !viewModel.IsInstalled)
+                viewModel.ShowFirstRunCommand.Execute(null);
         }
         catch (Exception error) { ShowError(error); exiting = true; Shutdown(1); }
+    }
+
+    private void CreateMainWindow()
+    {
+        if (viewModel == null) return;
+        var window = new MainWindow { DataContext = viewModel };
+        MainWindow = window;
+        tray ??= new TrayController(ShowWindow, async () => await RequestExitAsync());
+        window.Closing += OnWindowClosing;
+        window.StateChanged += (_, _) => {
+            if (window.WindowState == WindowState.Minimized && viewModel.Settings.MinimizeToTray) window.Hide();
+        };
+        window.Show();
+    }
+
+    /// <summary>Rebuilds the shell after a UI-language change so loc:Tr re-evaluates (UX-06).</summary>
+    private void RestartMainWindow()
+    {
+        if (MainWindow is not MainWindow old || viewModel == null || shutdownStarted) return;
+        old.Closing -= OnWindowClosing;
+        old.Hide();
+        CreateMainWindow();
+        viewModel.RefreshForLanguageChange();
+        old.Close();
     }
 
     private async void OnWindowClosing(object? sender, CancelEventArgs e)

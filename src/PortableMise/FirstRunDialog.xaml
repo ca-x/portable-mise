@@ -1,0 +1,73 @@
+<Window x:Class="PortableMise.FirstRunDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:loc="clr-namespace:PortableMise.Localization"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="clr-namespace:PortableMise.Controls"
+        Title="{loc:Tr '欢迎使用 mise工具箱'}" Width="620" Height="470" MinWidth="540" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Icon="Assets/mise.ico" ResizeMode="NoResize"
+        Background="{DynamicResource Canvas}" Foreground="{DynamicResource Ink}" FontFamily="{DynamicResource BodyFont}" UseLayoutRounding="True">
+  <Grid Margin="28,24,28,20">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <StackPanel>
+      <TextBlock x:Name="StepTitle" Text="{loc:Tr '第 1 步 · 选择目录'}" Style="{StaticResource SectionTitle}" />
+      <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+        <Ellipse Width="7" Height="7" Fill="{DynamicResource Accent}" VerticalAlignment="Center" />
+        <Ellipse Width="7" Height="7" Fill="{DynamicResource LineStrong}" Margin="6,0,0,0" VerticalAlignment="Center" />
+        <Ellipse Width="7" Height="7" Fill="{DynamicResource LineStrong}" Margin="6,0,0,0" VerticalAlignment="Center" />
+      </StackPanel>
+    </StackPanel>
+    <Grid Grid.Row="1" Margin="0,18,0,0">
+      <Grid x:Name="Step1">
+        <StackPanel>
+          <TextBlock Text="{loc:Tr 'mise 与工具将安装到 EXE 旁边的目录，整个文件夹可以随时搬迁。'}" Style="{StaticResource Caption}" Margin="0,0,0,16" />
+          <controls:PathPicker Caption="{loc:Tr 'mise 目录'}" Text="{Binding MiseDirectory,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="WizardMiseDirectory" />
+          <controls:PathPicker Caption="{loc:Tr '工具目录'}" Margin="0,16,0,0" Text="{Binding ToolsDirectory,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="WizardToolsDirectory" />
+        </StackPanel>
+      </Grid>
+      <Grid x:Name="Step2" Visibility="Collapsed">
+        <StackPanel>
+          <TextBlock Text="{loc:Tr '如果本机需要代理才能访问 GitHub，可以在这里配置；稍后也可在设置中修改。'}" Style="{StaticResource Caption}" Margin="0,0,0,16" />
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="112" />
+              <ColumnDefinition Width="190" />
+              <ColumnDefinition Width="8" />
+              <ColumnDefinition />
+              <ColumnDefinition Width="8" />
+              <ColumnDefinition Width="88" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{loc:Tr '代理'}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" />
+            <ComboBox Grid.Column="1" ItemsSource="{Binding ProxyModes}" SelectedItem="{Binding ProxyMode,Mode=TwoWay}" AutomationProperties.AutomationId="WizardProxyMode">
+              <ComboBox.ItemTemplate>
+                <DataTemplate><TextBlock Text="{Binding Converter={StaticResource ProxyModeLabel}}" /></DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBox Grid.Column="3" Text="{Binding ProxyAddress,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="WizardProxyAddress" />
+            <Button Grid.Column="5" Content="{loc:Tr '测试'}" Command="{Binding TestProxyCommand}" AutomationProperties.AutomationId="WizardProxyTest" />
+          </Grid>
+          <TextBlock Text="{Binding ProxyFeedback}" Style="{StaticResource Caption}" Margin="0,12,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+        </StackPanel>
+      </Grid>
+      <Grid x:Name="Step3" Visibility="Collapsed">
+        <StackPanel>
+          <TextBlock Text="{loc:Tr '选择现在要安装的常用语言（可跳过，之后随时添加）。'}" Style="{StaticResource Caption}" Margin="0,0,0,16" />
+          <ItemsControl ItemsSource="{Binding QuickTools}" AutomationProperties.AutomationId="WizardQuickTools">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <CheckBox Content="{Binding Label}" IsChecked="{Binding Selected,Mode=TwoWay}" Style="{StaticResource CheckMark}" Margin="0,0,20,12" FontSize="13" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Grid>
+    </Grid>
+    <DockPanel Grid.Row="2" Margin="0,18,0,0">
+      <Button DockPanel.Dock="Right" x:Name="NextButton" Content="{loc:Tr '下一步'}" Style="{StaticResource PrimaryButton}" MinWidth="96" Click="OnNext" AutomationProperties.AutomationId="WizardNextButton" />
+      <Button DockPanel.Dock="Right" Content="{loc:Tr '跳过引导'}" Style="{StaticResource QuietButton}" Margin="0,0,8,0" VerticalAlignment="Center" Click="OnSkip" AutomationProperties.AutomationId="WizardSkipButton" />
+      <Button x:Name="BackButton" Content="{loc:Tr '上一步'}" Click="OnBack" IsEnabled="False" HorizontalAlignment="Left" VerticalAlignment="Center" AutomationProperties.AutomationId="WizardBackButton" />
+    </DockPanel>
+  </Grid>
+</Window>

@@ -22,6 +22,7 @@
               <RowDefinition Height="Auto" />
               <RowDefinition Height="Auto" />
               <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="116" />
@@ -33,11 +34,16 @@
                       AutomationProperties.Name="{loc:Tr '工具或生态'}"
                       AutomationProperties.AutomationId="LanguageMirrorProfileBox" />
             <TextBlock Grid.Row="1" Text="{loc:Tr '镜像预设'}" VerticalAlignment="Center" Margin="0,8,8,0" />
-            <ComboBox x:Name="PresetBox" Grid.Row="1" Grid.Column="1" DisplayMemberPath="Label"
-                      SelectionChanged="PresetChanged" Margin="0,8,0,0"
-                      AutomationProperties.Name="{loc:Tr '镜像预设'}"
-                      AutomationProperties.AutomationId="LanguageMirrorPresetBox" />
-            <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="0,12,0,0">
+            <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Margin="0,8,0,0">
+              <ComboBox x:Name="PresetBox" Width="300" DisplayMemberPath="Label"
+                        SelectionChanged="PresetChanged"
+                        AutomationProperties.Name="{loc:Tr '镜像预设'}"
+                        AutomationProperties.AutomationId="LanguageMirrorPresetBox" />
+              <Button x:Name="SpeedTestButton" Content="{loc:Tr '测速'}" Margin="8,0,0,0" MinWidth="76" Click="OnSpeedTest" AutomationProperties.AutomationId="MirrorSpeedTestButton" />
+              <Button x:Name="RecommendButton" Content="{loc:Tr '使用推荐'}" Margin="8,0,0,0" IsEnabled="False" Click="OnUseRecommended" AutomationProperties.AutomationId="MirrorRecommendButton" />
+            </StackPanel>
+            <TextBlock Grid.Row="2" Grid.Column="1" x:Name="SpeedResultsText" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0" TextTrimming="None" />
+            <StackPanel Grid.Row="3" Grid.ColumnSpan="2" Margin="0,10,0,0">
               <TextBlock x:Name="DescriptionText" Style="{StaticResource Caption}" TextWrapping="Wrap" />
               <TextBlock x:Name="CurrentText" Style="{StaticResource Caption}" Margin="0,4,0,0"
                          TextWrapping="Wrap" Visibility="Collapsed" />
@@ -62,7 +68,7 @@
           </Grid>
         </Border>
     </Grid>
-    <Border Grid.Row="1" Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}"
+    <Border Grid.Row="1" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}"
             BorderThickness="0,1,0,0" Padding="24,12">
       <Grid>
         <Grid.ColumnDefinitions>

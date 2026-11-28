@@ -2,11 +2,18 @@
 
 适用于 Windows 11 的 mise 桌面工具。可以批量安装和更新开发工具，为不同语言设置版本、安装选项和镜像，并在换机后从原有目录恢复环境。
 
-**下载 v0.4.1**：[Windows x64](https://github.com/ca-x/portable-mise/releases/download/v0.4.1/PortableMise-v0.4.1-win-x64.exe) · [Windows ARM64](https://github.com/ca-x/portable-mise/releases/download/v0.4.1/PortableMise-v0.4.1-win-arm64.exe) · [发布说明与校验文件](https://github.com/ca-x/portable-mise/releases/tag/v0.4.1)
+**下载 v0.5.0**：[Windows x64](https://github.com/ca-x/portable-mise/releases/download/v0.5.0/PortableMise-v0.5.0-win-x64.exe) · [Windows ARM64](https://github.com/ca-x/portable-mise/releases/download/v0.5.0/PortableMise-v0.5.0-win-arm64.exe) · [发布说明与校验文件](https://github.com/ca-x/portable-mise/releases/tag/v0.5.0)
 
 按设备架构下载单个 EXE。运行需要 [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0)。
 
-![mise工具箱的工具页，上方是可编辑的安装标签和实时状态栏，下方是已安装工具列表](docs/screenshots/tools-queue.png)
+![mise工具箱的工具页，上方是安装队列与常用语言，下方是已安装工具列表](docs/screenshots/tools-queue.png)
+
+<details>
+<summary>深色模式</summary>
+
+![工具页深色模式](docs/screenshots/tools-queue-dark.png)
+
+</details>
 
 ## 使用
 
@@ -16,7 +23,9 @@
 
 已使用较早版本时，可以在「版本更新」点击「检查新版本」，再点击「下载安装并重启」。也可以在设置的「自动更新」中开启「桌面程序」。更新包来自 GitHub Releases 并校验 SHA256，更新时保留旧 EXE 和现有配置、工具数据。
 
-界面内嵌简体中文和英文，安装时默认跟随 Windows。可在设置中选择语言并保存，重启后生效。
+界面内嵌简体中文和英文，安装时默认跟随 Windows；保存设置后立即切换，无需重启。外观支持跟随系统、浅色与深色三种模式。
+
+输入工具规格时有名称与版本补全（本地缓存，离线可用）和即时校验；批量安装逐项执行并实时显示每项状态，失败的项可一键重试；「升级全部工具」先列出可升级项供勾选，升级前自动保存快照，可随时回滚。「环境」页提供环境检查与磁盘占用统计，语言镜像支持一键测速。
 
 ## 工具选项与维护
 

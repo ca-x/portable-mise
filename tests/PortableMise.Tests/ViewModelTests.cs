@@ -67,6 +67,7 @@ public static class ViewModelTests
         vm.RemoveQueuedToolCommand.Execute(vm.QueuedTools.Last());
         Check(vm.QueuedTools.Count == 2 && vm.QueuedTools[0].Request.Options?["mr_boxington"] == "true",
             "queued tool options can be edited independently after parsing and another tag can be removed");
+        mise.AllInstalled.Clear();
         mise.PauseBatch = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var resumeBatch = mise.PauseBatch;
         vm.InstallToolCommand.Execute(null);
@@ -75,8 +76,49 @@ public static class ViewModelTests
         vm.QueueToolsCommand.Execute(null);
         resumeBatch.SetResult();
         await ((AsyncCommand)vm.InstallToolCommand).ExecutionTask!;
-        Check(mise.LastBatch.SequenceEqual(["rust@stable", "mr-boxington"]) && vm.QueuedTools.Single().Request.Specification == "go@1.26",
+        await DrainDispatcherAsync();
+        Check(mise.AllInstalled.SequenceEqual(["rust@stable", "mr-boxington"]) && vm.QueuedTools.Single().Request.Specification == "go@1.26",
             "a busy installation leaves newly added tools for the next batch");
+        // UX-01: sequential install removes succeeded chips and reports a summary.
+                vm.ToolSpecification = "node@22 python@3.13";
+        vm.QueueToolsCommand.Execute(null);
+        await Execute(vm.InstallToolCommand);
+        Check(vm.QueuedTools.Count == 0 && vm.ToolInstallStatus.Contains("node@22") && mise.AllInstalled.Contains("python@3.13"),
+            "sequential install removes succeeded chips and names the tools [count=" + vm.QueuedTools.Count + ", status=" + vm.ToolInstallStatus + ", all=" + string.Join(",", mise.AllInstalled) + "]");
+        // UX-01: partial failure keeps the failed chip queued with retry affordance.
+        mise.FailOnSpec = "bad@1.0";
+        vm.ToolSpecification = "node@22 bad@1.0";
+        vm.QueueToolsCommand.Execute(null);
+        await Execute(vm.InstallToolCommand);
+        var failedRow = vm.QueuedTools.SingleOrDefault(tool => tool.State == QueueItemState.Failed);
+        Check(vm.QueuedTools.Count == 1 && failedRow != null && vm.HasFailedQueuedTools,
+            "a failed tool stays queued as failed while the rest finish");
+        Check(vm.StatusText.Contains(UiText.T("未完成")), "the status bar names the unfinished item count");
+        // Retry succeeds once the failure is gone.
+        mise.FailOnSpec = null;
+        await Execute(vm.RetryFailedToolsCommand);
+        await DrainDispatcherAsync();
+        Check(vm.QueuedTools.Count == 0 && mise.AllInstalled.Contains("bad@1.0"), "retrying a failed tool completes and clears the queue");
+        // UX-01: cancel marks the running item failed and leaves the rest pending.
+        vm.ToolSpecification = "node@22 python@3.13";
+        vm.QueueToolsCommand.Execute(null);
+        mise.PauseBatch = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        vm.InstallToolCommand.Execute(null);
+        var cancelWait = 0;
+        while (!vm.IsInstallingTools && cancelWait++ < 200) await Task.Delay(10);
+        vm.CancelCommand.Execute(null);
+        await ((AsyncCommand)vm.InstallToolCommand).ExecutionTask!;
+        await DrainDispatcherAsync();
+        Check(vm.QueuedTools.Any(tool => tool.State == QueueItemState.Pending) && vm.QueuedTools.Any(tool => tool.State == QueueItemState.Failed),
+            "cancel marks the running item failed and leaves the rest pending");
+        foreach (var leftover in vm.QueuedTools.ToList()) vm.RemoveQueuedToolCommand.Execute(leftover);
+        // ENG-01: differential refresh keeps data fresh without full rebuilds.
+        var before = vm.Tools.Single(tool => tool.Name == "node").Version;
+        await Execute(vm.RefreshCommand);
+        Check(vm.Tools.Count == 1 && vm.Tools[0].Name == "node", "merge keeps existing rows when the source is unchanged");
+        // FN-01: outdated parsing understands the keyed shape.
+        var outdated = MiseService.ParseOutdated("{\"node\":[{\"version\":\"22.1.0\",\"requested_version\":\"22\",\"latest\":\"22.9.0\"}]}");
+        Check(outdated.Count == 1 && outdated[0].Latest == "22.9.0" && outdated[0].Requested == "22", "outdated JSON is parsed with requested and latest versions");
         string exportFixture = Path.Combine(root, "export-fixture.toml");
         File.WriteAllText(exportFixture, """
             [tools]
@@ -138,6 +180,14 @@ public static class ViewModelTests
         await vm.ShutdownAsync();
         return count;
     }
+    private static async Task DrainDispatcherAsync()
+    {
+        // AsyncCommand resets its executing flag in a posted continuation; let the dispatcher drain before re-invoking.
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        await Task.Delay(30);
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+    }
+
     private static async Task Execute(ICommand command)
     {
         command.Execute(null);
@@ -159,17 +209,27 @@ public static class ViewModelTests
     {
         public int SelfUpdates, ToolUpdates; public string LastSpec = "";
         public string[] LastBatch = [];
+        public List<string> AllInstalled = [];
+        public string? FailOnSpec;
         public TaskCompletionSource? PauseBatch;
         public Task<string> GetVersionAsync(AppSettings s, CancellationToken ct = default) => Task.FromResult("2026.11.0");
         public Task<IReadOnlyList<ToolInfo>> GetToolsAsync(AppSettings s, CancellationToken ct = default) => Task.FromResult<IReadOnlyList<ToolInfo>>([new("node", "22.0.0", true, true)]);
         public Task<ProcessResult> RunAsync(AppSettings s, IReadOnlyList<string> arguments, Action<string>? log = null, CancellationToken cancellationToken = default) => Task.FromResult(new ProcessResult(0, "", ""));
         public Task UpgradeToolsAsync(AppSettings s, Action<string>? log = null, CancellationToken cancellationToken = default) { ToolUpdates++; return Task.CompletedTask; }
+        public Task UpgradeToolsAsync(AppSettings s, IReadOnlyList<string> toolNames, Action<string>? log = null, CancellationToken cancellationToken = default) { ToolUpdates++; LastSpec = string.Join(" ", toolNames); return Task.CompletedTask; }
+        public Task<IReadOnlyList<OutdatedTool>> GetOutdatedAsync(AppSettings s, CancellationToken ct = default) => Task.FromResult<IReadOnlyList<OutdatedTool>>([]);
         public Task SelfUpdateAsync(AppSettings s, Action<string>? log = null, CancellationToken cancellationToken = default) { SelfUpdates++; return Task.CompletedTask; }
         public Task InstallToolAsync(AppSettings s, string spec, Action<string>? log = null, CancellationToken cancellationToken = default) { LastSpec = spec; return Task.CompletedTask; }
         public async Task InstallToolsAsync(AppSettings s, IReadOnlyList<ToolInstallRequest> requests, Action<string>? log = null, CancellationToken cancellationToken = default)
         {
             LastBatch = requests.Select(tool => tool.Specification).ToArray();
             LastSpec = LastBatch[0];
+            foreach (var request in requests)
+            {
+                if (FailOnSpec == request.Specification)
+                    throw new InvalidOperationException("fixture failure for " + request.Specification);
+                AllInstalled.Add(request.Specification);
+            }
             if (PauseBatch == null) return;
             var pause = PauseBatch;
             PauseBatch = null;

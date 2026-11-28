@@ -77,6 +77,15 @@ public static class WpfControlTests
             card.Template = new ControlTemplate(typeof(StatusCard));
             card.ApplyTemplate(); card.IsBusy = false; card.IsReady = false;
             Check(!card.IsBusy && !card.IsReady, "StatusCard tolerates an incomplete template");
+            // UI-05: theme swap replaces every theme-dependent brush through DynamicResource.
+            PortableMise.Theming.ThemeManager.Apply("dark");
+            var darkCanvas = System.Windows.Application.Current.TryFindResource("Canvas") as SolidColorBrush;
+            Check(darkCanvas != null && darkCanvas.Color == Color.FromRgb(0x16, 0x19, 0x1F), "dark theme swaps the canvas token");
+            var darkAccent = System.Windows.Application.Current.TryFindResource("Accent") as SolidColorBrush;
+            Check(darkAccent != null && darkAccent.Color == Color.FromRgb(0x4C, 0x82, 0xE8), "dark theme swaps the accent token");
+            PortableMise.Theming.ThemeManager.Apply("light");
+            var lightCanvas = System.Windows.Application.Current.TryFindResource("Canvas") as SolidColorBrush;
+            Check(lightCanvas != null && lightCanvas.Color == Color.FromRgb(0xF1, 0xF4, 0xF8), "light theme restores the canvas token");
             var grid = new DataGrid { ItemsSource = new[] { new { Name = "node", Version = "22.0.0", Requested = "lts", Active = true } }, Width = 400, Height = 120 };
             grid.Columns.Add(new System.Windows.Controls.DataGridTextColumn { Header = "Tool", Binding = new Binding("Name") });
             grid.Columns.Add(new System.Windows.Controls.DataGridTextColumn { Header = "Version", Binding = new Binding("Version") });

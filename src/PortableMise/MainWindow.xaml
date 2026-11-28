@@ -82,15 +82,15 @@
       <RowDefinition Height="36" />
     </Grid.RowDefinitions>
 
-    <Border Grid.ColumnSpan="2" Background="{StaticResource Surface}" BorderBrush="{StaticResource Hairline}" BorderThickness="0,0,0,1" />
+    <Border Grid.ColumnSpan="2" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Hairline}" BorderThickness="0,0,0,1" />
     <Grid Margin="20,0,12,0">
       <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
         <Image Source="Assets/mise.png" Width="30" Height="30" Stretch="Uniform" Margin="0,0,9,0"
                AutomationProperties.Name="{loc:Tr 'mise工具箱'}" />
-        <TextBlock Text="{loc:Tr 'mise工具箱'}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" Foreground="{StaticResource Muted}" />
+        <TextBlock Text="{loc:Tr 'mise工具箱'}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" />
       </StackPanel>
     </Grid>
-    <Border Grid.Column="1" BorderBrush="{StaticResource Hairline}" BorderThickness="1,0,0,0" Padding="24,0">
+    <Border Grid.Column="1" BorderBrush="{DynamicResource Hairline}" BorderThickness="1,0,0,0" Padding="24,0">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" shell:WindowChrome.IsHitTestVisibleInChrome="True">
           <Button Command="{Binding OpenTerminalCommand}" AutomationProperties.AutomationId="HeaderOpenTerminalButton" VerticalAlignment="Center" Height="34" Padding="13,7" Margin="0,0,10,0">
@@ -99,7 +99,7 @@
               <TextBlock Text="{loc:Tr '打开终端'}" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
-          <Border Width="1" Height="22" Background="{StaticResource Hairline}" Margin="0,0,6,0" />
+          <Border Width="1" Height="22" Background="{DynamicResource Hairline}" Margin="0,0,6,0" />
           <Button Style="{StaticResource WindowButton}" Click="OnMinimizeClick" AutomationProperties.AutomationId="WindowMinimizeButton" AutomationProperties.Name="{loc:Tr '最小化'}" ToolTip="{loc:Tr '最小化'}">
             <controls:SvgIcon Data="{StaticResource IconMinus}" Width="14" Height="14" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" />
           </Button>
@@ -139,7 +139,7 @@
       </DockPanel>
     </Border>
 
-    <Border Grid.Row="1" Grid.RowSpan="2" Background="{StaticResource Sidebar}" BorderBrush="{StaticResource Hairline}" BorderThickness="0,0,1,0">
+    <Border Grid.Row="1" Grid.RowSpan="2" Background="{DynamicResource Sidebar}" BorderBrush="{DynamicResource Hairline}" BorderThickness="0,0,1,0">
       <Grid Margin="12,14,12,12">
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
         <StackPanel KeyboardNavigation.DirectionalNavigation="Cycle">
@@ -172,7 +172,7 @@
           </RadioButton>
         </StackPanel>
         <StackPanel Grid.Row="2">
-          <Border BorderBrush="{StaticResource Hairline}" BorderThickness="0,1,0,0" Margin="8,0,8,10" />
+          <Border BorderBrush="{DynamicResource Hairline}" BorderThickness="0,1,0,0" Margin="8,0,8,10" />
           <RadioButton Style="{StaticResource NavigationItem}" GroupName="Navigation" Command="{Binding ShowUpdatesCommand}"
                        IsChecked="{Binding CurrentPage,Converter={StaticResource PageSelected},ConverterParameter=3,Mode=OneWay}"
                        AutomationProperties.AutomationId="NavUpdates">
@@ -182,7 +182,7 @@
               <TextBlock Text="{loc:Tr '版本更新'}" VerticalAlignment="Center" />
             </StackPanel>
           </RadioButton>
-          <TextBlock Text="{Binding ApplicationVersion,StringFormat=v{0}}" Foreground="{StaticResource MutedLight}"
+          <TextBlock Text="{Binding ApplicationVersion,StringFormat=v{0}}" Foreground="{DynamicResource MutedLight}"
                      FontSize="11" Margin="14,6,0,0" />
         </StackPanel>
       </Grid>
@@ -205,16 +205,16 @@
       </ContentControl.Style>
     </ContentControl>
 
-    <Border Grid.Row="2" Grid.Column="1" Background="{StaticResource Surface}" BorderBrush="{StaticResource Hairline}" BorderThickness="0,1,0,0" Padding="24,0">
+    <Border Grid.Row="2" Grid.Column="1" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Hairline}" BorderThickness="0,1,0,0" Padding="24,0">
       <DockPanel>
         <Button DockPanel.Dock="Right" Content="{loc:Tr '取消'}" Command="{Binding CancelCommand}"
                 Visibility="{Binding IsBusy,Converter={StaticResource BoolVisibility}}"
                 Style="{StaticResource QuietButton}" Height="26" MinHeight="26" Padding="8,2" VerticalAlignment="Center" />
-        <TextBlock Text="{Binding StatusText}" FontSize="12" Foreground="{StaticResource Muted}"
+        <TextBlock Text="{Binding StatusText}" FontSize="12" Foreground="{DynamicResource Muted}"
                    TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
       </DockPanel>
     </Border>
-    <ProgressBar Grid.Column="1" Height="2" IsIndeterminate="True" VerticalAlignment="Bottom" Foreground="{StaticResource Accent}" BorderThickness="0"
+    <ProgressBar Grid.Column="1" Height="2" IsIndeterminate="True" VerticalAlignment="Bottom" Foreground="{DynamicResource Accent}" BorderThickness="0"
                  Visibility="{Binding IsBusy,Converter={StaticResource BoolVisibility}}" />
   </Grid>
 </Window>

@@ -13,6 +13,8 @@ public interface IMiseService
     Task<IReadOnlyList<ToolInfo>> GetToolsAsync(AppSettings settings, CancellationToken cancellationToken = default);
     Task<ProcessResult> RunAsync(AppSettings settings, IReadOnlyList<string> arguments, Action<string>? log = null, CancellationToken cancellationToken = default);
     Task UpgradeToolsAsync(AppSettings settings, Action<string>? log = null, CancellationToken cancellationToken = default);
+    Task UpgradeToolsAsync(AppSettings settings, IReadOnlyList<string> toolNames, Action<string>? log = null, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<OutdatedTool>> GetOutdatedAsync(AppSettings settings, CancellationToken cancellationToken = default);
     Task SelfUpdateAsync(AppSettings settings, Action<string>? log = null, CancellationToken cancellationToken = default);
     Task InstallToolAsync(AppSettings settings, string specification, Action<string>? log = null, CancellationToken cancellationToken = default);
     Task InstallToolsAsync(AppSettings settings, IReadOnlyList<ToolInstallRequest> requests, Action<string>? log = null, CancellationToken cancellationToken = default);

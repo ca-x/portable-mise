@@ -22,7 +22,7 @@
           </StackPanel>
         </Button>
       </Grid>
-      <Border Grid.Row="1" CornerRadius="{StaticResource CardRadius}" Background="{StaticResource Console}" Margin="0,0,0,18" Effect="{StaticResource CardShadow}">
+      <Border Grid.Row="1" CornerRadius="{StaticResource CardRadius}" Background="{DynamicResource Console}" Margin="0,0,0,18" Effect="{StaticResource CardShadow}">
         <Grid>
           <Grid.RowDefinitions>
             <RowDefinition Height="40" />
@@ -53,8 +53,8 @@
               <ColumnDefinition Width="Auto" />
               <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <Border Background="{StaticResource AccentSoft}" CornerRadius="8" Padding="12,10" Margin="0,0,9,0">
-              <TextBlock Text="mise" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource Accent}" />
+            <Border Background="{DynamicResource AccentSoft}" CornerRadius="8" Padding="12,10" Margin="0,0,9,0">
+              <TextBlock Text="mise" FontFamily="{StaticResource MonoFont}" Foreground="{DynamicResource Accent}" />
             </Border>
             <TextBox Grid.Column="1" Text="{Binding CommandText,UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource MonoFont}" IsEnabled="{Binding CanOperate}" AutomationProperties.AutomationId="MiseCommandBox" />
             <Button Grid.Column="2" Command="{Binding RunMiseCommand}" Style="{StaticResource PrimaryButton}" Margin="10,0,7,0" AutomationProperties.AutomationId="RunMiseButton" MinWidth="88">

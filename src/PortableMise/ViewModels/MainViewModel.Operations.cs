@@ -10,10 +10,98 @@ namespace PortableMise.ViewModels;
 public sealed partial class MainViewModel
 {
     private string? completionStatus;
+    private string toolsDiskUsage = "—", cacheDiskUsage = "—", stateDiskUsage = "—";
+    private bool hasHealthReport;
+    private bool healthNeedsRepair;
     private readonly List<string> pendingLogLines = [];
     private DispatcherTimer? logFlushTimer;
 
     public Task InitializeAsync() => RunOperationAsync("检查工作区", RefreshCoreAsync);
+
+    // ---------- FN-04: workspace disk usage ----------
+    public string ToolsDiskUsage { get => toolsDiskUsage; private set => Set(ref toolsDiskUsage, value); }
+    public string CacheDiskUsage { get => cacheDiskUsage; private set => Set(ref cacheDiskUsage, value); }
+    public string StateDiskUsage { get => stateDiskUsage; private set => Set(ref stateDiskUsage, value); }
+
+    private void ScheduleDiskUsage()
+    {
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                var paths = AppPaths.Resolve(Settings.Copy(), appDirectory);
+                string tools = await ComputeDirectorySizeAsync(paths.ToolsRoot);
+                string cache = await ComputeDirectorySizeAsync(paths.CacheDirectory);
+                string state = await ComputeDirectorySizeAsync(paths.StateDirectory);
+                Ui(() => { ToolsDiskUsage = tools; CacheDiskUsage = cache; StateDiskUsage = state; });
+            }
+            catch (Exception) { /* usage display is best effort */ }
+        });
+    }
+
+    private static async Task<string> ComputeDirectorySizeAsync(string directory)
+    {
+        if (!Directory.Exists(directory)) return UiText.T("0 B");
+        long total = 0;
+        try
+        {
+            foreach (var file in Directory.EnumerateFiles(directory, "*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true }))
+            {
+                try { total += new FileInfo(file).Length; }
+                catch (IOException) { }
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+        return FormatBytes(total);
+    }
+
+    private static string FormatBytes(long bytes) => bytes switch
+    {
+        >= 1_073_741_824 => UiText.F("{0:0.#} GB", bytes / 1073741824d),
+        >= 1_048_576 => UiText.F("{0:0.#} MB", bytes / 1048576d),
+        >= 1024 => UiText.F("{0:0} KB", bytes / 1024d),
+        _ => UiText.F("{0} B", bytes),
+    };
+
+    // ---------- FN-03: environment health check ----------
+    public IReadOnlyList<HealthItem> HealthItems { get; private set; } = [];
+    public bool HasHealthReport { get => hasHealthReport; private set => Set(ref hasHealthReport, value); }
+    public bool HealthNeedsRepair { get => healthNeedsRepair; private set => Set(ref healthNeedsRepair, value); }
+
+    private async Task CheckEnvironmentAsync(AppSettings snapshot, CancellationToken cancellationToken)
+    {
+        var paths = AppPaths.Resolve(snapshot, appDirectory);
+        var items = new List<HealthItem>();
+        bool installed = File.Exists(paths.MiseExecutable) && File.Exists(paths.MiseShimExecutable);
+        items.Add(new HealthItem(UiText.T("mise 可执行文件与 shim 成对存在"), installed, UiText.T("点击「安装 mise」重新部署二进制。"), false));
+        bool configured = installed && terminal.IsConfigured(snapshot);
+        items.Add(new HealthItem(UiText.T("终端环境已登记到当前用户"), configured, UiText.T("点击「恢复环境」重新登记 PATH 与 shims。"), true));
+        bool configOk;
+        try { var listing = await mise.RunAsync(snapshot, ["config", "ls"], cancellationToken: cancellationToken); configOk = listing.ExitCode == 0; }
+        catch (OperationCanceledException) { throw; }
+        catch (Exception) { configOk = false; }
+        items.Add(new HealthItem(UiText.T("全局配置文件可解析"), configOk, UiText.T("在「工具配置与维护」中检查 config.toml。"), false));
+        if (snapshot.ProxyMode == ProxyMode.Custom)
+        {
+            bool proxyOk;
+            try { await installer.TestProxyAsync(snapshot, cancellationToken); proxyOk = true; }
+            catch (OperationCanceledException) { throw; }
+            catch (Exception error) { Log(UiText.F("代理测试失败：{0}", error.Message)); proxyOk = false; }
+            items.Add(new HealthItem(UiText.T("自定义代理可达"), proxyOk, UiText.T("在「设置 · 代理」中检查地址，或改用系统代理。"), false));
+        }
+        if (installed)
+        {
+            try { await mise.RunAsync(snapshot, ["doctor"], Log, cancellationToken); }
+            catch (OperationCanceledException) { throw; }
+            catch (Exception error) { Log(error.Message); }
+        }
+        Ui(() =>
+        {
+            HealthItems = items;
+            HealthNeedsRepair = items.Any(item => item.CanRepair && !item.Passed);
+            HasHealthReport = true;
+        });
+    }
 
     private async Task RunOperationAsync(string title, Func<AppSettings, CancellationToken, Task> action)
     {
@@ -124,13 +212,13 @@ public sealed partial class MainViewModel
         MiseVersion = IsInstalled ? versionOutput.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? versionOutput
             : UiText.T("未安装");
         var tools = IsInstalled ? await mise.GetToolsAsync(snapshot, ct) : [];
-        Tools.Clear();
-        foreach (var tool in tools) Tools.Add(tool);
+        MergeTools(tools);
         Notify(nameof(ToolCount)); NotifyPaths();
         bool configured = IsInstalled && terminal.IsConfigured(snapshot);
         IsTerminalConfigured = configured;
         Log(IsInstalled ? UiText.F("mise {0}，发现 {1} 个工具版本。", MiseVersion, Tools.Count) : UiText.T("尚未安装 mise，点击一键安装开始。"));
         if (IsInstalled && !configured) Log(UiText.T("当前终端环境尚未登记或目录已移动；点击一键恢复即可重新登记。"));
+        ScheduleDiskUsage();
     }
 
     private async Task CheckApplicationUpdateAsync(AppSettings snapshot, CancellationToken ct)

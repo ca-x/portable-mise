@@ -22,7 +22,7 @@
                   <ColumnDefinition Width="8" />
                   <ColumnDefinition Width="96" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="{loc:Tr '连接模式'}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:Tr '连接模式'}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" />
                 <ComboBox Grid.Column="1" ItemsSource="{StaticResource ProxyModes}" SelectedItem="{Binding Settings.ProxyMode,Mode=TwoWay}" AutomationProperties.AutomationId="ProxyModeBox">
                   <ComboBox.ItemTemplate>
                     <DataTemplate>
@@ -52,25 +52,33 @@
             </StackPanel>
           </Border>
           <Border Style="{StaticResource Card}">
-            <Grid>
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="112" />
-                <ColumnDefinition Width="210" />
-                <ColumnDefinition Width="8" />
-                <ColumnDefinition />
-              </Grid.ColumnDefinitions>
-              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <controls:SvgIcon Data="{StaticResource IconType}" Width="15" Height="15" VerticalAlignment="Center" />
-                <TextBlock Text="{loc:Tr '界面语言'}" Foreground="{DynamicResource Muted}"
-                           VerticalAlignment="Center" TextWrapping="Wrap" Margin="7,0,0,0" />
+            <StackPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                <controls:SvgIcon Data="{StaticResource IconType}" Width="17" Height="17" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:Tr '通用'}" Style="{StaticResource SectionTitle}" Margin="9,0,0,0" VerticalAlignment="Center" />
               </StackPanel>
-              <ComboBox Grid.Column="1" ItemsSource="{Binding LanguageChoices}" DisplayMemberPath="Label"
-                        SelectedValuePath="Id" SelectedValue="{Binding Settings.Language,Mode=TwoWay}"
-                        AutomationProperties.Name="{loc:Tr '界面语言'}"
-                        AutomationProperties.AutomationId="LanguageBox" />
-              <TextBlock Grid.Column="3" Text="{loc:Tr '界面语言在下次启动时生效。'}"
-                         Style="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" />
-            </Grid>
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="112" />
+                  <ColumnDefinition Width="210" />
+                  <ColumnDefinition Width="8" />
+                  <ColumnDefinition Width="210" />
+                  <ColumnDefinition Width="8" />
+                  <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{loc:Tr '界面语言'}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" />
+                <ComboBox Grid.Column="1" ItemsSource="{Binding LanguageChoices}" DisplayMemberPath="Label"
+                          SelectedValuePath="Id" SelectedValue="{Binding Settings.Language,Mode=TwoWay}"
+                          AutomationProperties.Name="{loc:Tr '界面语言'}"
+                          AutomationProperties.AutomationId="LanguageBox" />
+                <TextBlock Grid.Column="3" Text="{loc:Tr '保存后立即生效'}"
+                           Style="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                <TextBlock Grid.Column="4" Text="{loc:Tr '外观'}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" />
+                <ComboBox Grid.Column="5" Width="210" HorizontalAlignment="Left" ItemsSource="{Binding ThemeChoices}" DisplayMemberPath="Label"
+                          SelectedValuePath="Id" SelectedValue="{Binding ThemeChoice,Mode=TwoWay}"
+                          AutomationProperties.Name="{loc:Tr '外观'}" AutomationProperties.AutomationId="ThemeBox" />
+              </Grid>
+            </StackPanel>
           </Border>
           <Border Style="{StaticResource Card}">
             <Expander>
@@ -105,6 +113,22 @@
           <Border Style="{StaticResource Card}">
             <StackPanel>
               <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                <controls:SvgIcon Data="{StaticResource IconDownload}" Width="17" Height="17" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:Tr '安装'}" Style="{StaticResource SectionTitle}" Margin="9,0,0,0" VerticalAlignment="Center" />
+              </StackPanel>
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="112" />
+                  <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{loc:Tr '批量安装失败时'}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" />
+                <CheckBox Grid.Column="1" Content="{loc:Tr '遇到失败立即停止后续安装'}" IsChecked="{Binding StopOnInstallFailure,Mode=TwoWay}" Style="{StaticResource Switch}" VerticalAlignment="Center" AutomationProperties.AutomationId="StopOnFailureToggle" />
+              </Grid>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                 <controls:SvgIcon Data="{StaticResource IconClock}" Width="17" Height="17" VerticalAlignment="Center" />
                 <TextBlock Text="{loc:Tr '自动更新'}" Style="{StaticResource SectionTitle}" Margin="9,0,0,0" VerticalAlignment="Center" />
               </StackPanel>
@@ -122,7 +146,7 @@
                   <TextBlock Text="{loc:Tr '间隔'}" Style="{StaticResource Caption}" Margin="0,0,0,8" />
                   <StackPanel Orientation="Horizontal">
                     <TextBox Text="{Binding Settings.UpdateIntervalHours,Mode=TwoWay,UpdateSourceTrigger=LostFocus}" Width="72" AutomationProperties.AutomationId="UpdateIntervalBox" />
-                    <TextBlock Text="{loc:Tr '小时'}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                    <TextBlock Text="{loc:Tr '小时'}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="8,0,0,0" />
                   </StackPanel>
                 </StackPanel>
               </Grid>
@@ -192,14 +216,16 @@
               <ColumnDefinition />
               <ColumnDefinition Width="Auto" />
               <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <TextBlock Text="{Binding AppUpdateText}" Style="{StaticResource Caption}" VerticalAlignment="Center" />
-            <Button Grid.Column="1" Content="{loc:Tr '许可证'}" Command="{Binding ShowLicenseCommand}" Style="{StaticResource QuietButton}" Margin="8,0,0,0" />
-            <Button Grid.Column="2" Content="{loc:Tr 'mise 文档'}" Command="{Binding OpenDocsCommand}" Style="{StaticResource QuietButton}" Margin="8,0,0,0" />
+            <Button Grid.Column="1" Content="{loc:Tr '新手引导'}" Command="{Binding ShowFirstRunCommand}" Style="{StaticResource QuietButton}" Margin="8,0,0,0" AutomationProperties.AutomationId="FirstRunAgainButton" />
+            <Button Grid.Column="2" Content="{loc:Tr '许可证'}" Command="{Binding ShowLicenseCommand}" Style="{StaticResource QuietButton}" Margin="8,0,0,0" />
+            <Button Grid.Column="3" Content="{loc:Tr 'mise 文档'}" Command="{Binding OpenDocsCommand}" Style="{StaticResource QuietButton}" Margin="8,0,0,0" />
           </Grid>
         </StackPanel>
       </ScrollViewer>
-      <Border Grid.Row="1" Background="White" BorderBrush="{StaticResource Hairline}" BorderThickness="0,1,0,0" Padding="28,14">
+      <Border Grid.Row="1" Background="White" BorderBrush="{DynamicResource Hairline}" BorderThickness="0,1,0,0" Padding="28,14">
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
           <Button Content="{loc:Tr '打开数据目录'}" Command="{Binding OpenDataFolderCommand}" Style="{StaticResource QuietButton}" Margin="0,0,8,0" />
           <Button Command="{Binding SaveSettingsCommand}" Style="{StaticResource PrimaryButton}" AutomationProperties.AutomationId="SaveSettingsButton" MinWidth="112">

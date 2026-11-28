@@ -1,0 +1,49 @@
+<Window x:Class="PortableMise.ToolUpgradeDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:loc="clr-namespace:PortableMise.Localization"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{loc:Tr '升级工具'}" Width="620" Height="430" MinWidth="520" MinHeight="340"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Icon="Assets/mise.ico"
+        Background="{DynamicResource Canvas}" Foreground="{DynamicResource Ink}" FontFamily="{DynamicResource BodyFont}" UseLayoutRounding="True">
+  <Grid Margin="24">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <StackPanel Orientation="Horizontal">
+      <TextBlock Text="{loc:Tr '可升级的工具'}" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+      <Button Content="{loc:Tr '全选'}" Style="{StaticResource QuietButton}" Height="28" MinHeight="28" Padding="8,2" Margin="16,0,0,0" Click="OnSelectAll" />
+      <Button Content="{loc:Tr '全不选'}" Style="{StaticResource QuietButton}" Height="28" MinHeight="28" Padding="8,2" Margin="8,0,0,0" Click="OnSelectNone" />
+    </StackPanel>
+    <TextBlock Grid.Row="1" Text="{loc:Tr '升级会写入全局工具配置；升级前会自动保存快照，可在「回滚上次升级」恢复。'}" Style="{StaticResource Caption}" Margin="0,8,0,12" />
+    <DataGrid Grid.Row="2" ItemsSource="{Binding Rows}" AutomationProperties.AutomationId="UpgradePreviewTable">
+      <DataGrid.Columns>
+        <DataGridTemplateColumn Width="42">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <CheckBox IsChecked="{Binding Selected,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" Style="{StaticResource CheckMark}" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTextColumn Header="{loc:Tr '工具'}" Binding="{Binding Name}" Width="1.6*" />
+        <DataGridTextColumn Header="{loc:Tr '当前版本'}" Binding="{Binding Current}" Width="1.2*" />
+        <DataGridTextColumn Header="{loc:Tr '请求版本'}" Binding="{Binding Requested}" Width="1*" />
+        <DataGridTemplateColumn Header="{loc:Tr '可升级到'}" Width="1.2*">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <TextBlock Text="{Binding Latest}" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+      </DataGrid.Columns>
+    </DataGrid>
+    <DockPanel Grid.Row="3" Margin="0,16,0,0">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+        <Button Content="{loc:Tr '取消'}" IsCancel="True" Margin="0,0,8,0" AutomationProperties.AutomationId="UpgradePreviewCancelButton" />
+        <Button Content="{loc:Tr '升级所选'}" Style="{StaticResource PrimaryButton}" Click="OnUpgrade" AutomationProperties.AutomationId="UpgradePreviewApplyButton" />
+      </StackPanel>
+      <TextBlock VerticalAlignment="Center" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+    </DockPanel>
+  </Grid>
+</Window>

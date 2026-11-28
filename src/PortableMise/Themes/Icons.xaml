@@ -78,6 +78,11 @@
     <PathGeometry Figures="M16 17H8" />
     <PathGeometry Figures="M10 9H8" />
   </GeometryGroup>
+  <GeometryGroup x:Key="IconMore">
+    <EllipseGeometry Center="5,12" RadiusX="1.6" RadiusY="1.6" />
+    <EllipseGeometry Center="12,12" RadiusX="1.6" RadiusY="1.6" />
+    <EllipseGeometry Center="19,12" RadiusX="1.6" RadiusY="1.6" />
+  </GeometryGroup>
   <GeometryGroup x:Key="IconFolder">
     <PathGeometry Figures="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
   </GeometryGroup>
