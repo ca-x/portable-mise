@@ -180,5 +180,7 @@
   "登录 Windows 时自动启动": "Start automatically when you sign in to Windows",
   "已开启开机启动。": "Launch at startup enabled.",
   "已关闭开机启动。": "Launch at startup disabled.",
-  "未找到当前程序文件，无法设置开机启动。": "The application executable was not found; cannot enable launch at startup."
+  "未找到当前程序文件，无法设置开机启动。": "The application executable was not found; cannot enable launch at startup.",
+  "窗口与启动": "Window & startup",
+  "点击最小化后收起到托盘": "Collapse to the tray when minimized"
 }

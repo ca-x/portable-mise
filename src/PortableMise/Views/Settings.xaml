@@ -157,7 +157,7 @@
               <Expander.Header>
                 <StackPanel Orientation="Horizontal">
                   <controls:SvgIcon Data="{StaticResource IconMonitor}" Width="16" Height="16" VerticalAlignment="Center" />
-                  <TextBlock Text="{loc:Tr '窗口'}" FontWeight="SemiBold" Margin="9,0,0,0" VerticalAlignment="Center" />
+                  <TextBlock Text="{loc:Tr '窗口与启动'}" FontWeight="SemiBold" Margin="9,0,0,0" VerticalAlignment="Center" />
                 </StackPanel>
               </Expander.Header>
               <Grid Margin="0,16,0,0">
@@ -173,7 +173,7 @@
                   <RowDefinition Height="40" />
                 </Grid.RowDefinitions>
                 <TextBlock Text="{loc:Tr '最小化按钮'}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" />
-                <CheckBox Grid.Column="1" Content="{loc:Tr '收起到托盘'}" IsChecked="{Binding Settings.MinimizeToTray,Mode=TwoWay}" Style="{StaticResource Switch}" VerticalAlignment="Center" AutomationProperties.AutomationId="MinimizeToTrayToggle" />
+                <CheckBox Grid.Column="1" Content="{loc:Tr '点击最小化后收起到托盘'}" IsChecked="{Binding Settings.MinimizeToTray,Mode=TwoWay}" Style="{StaticResource Switch}" VerticalAlignment="Center" AutomationProperties.AutomationId="MinimizeToTrayToggle" />
                 <TextBlock Grid.Row="2" Text="{loc:Tr '关闭按钮'}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" />
                 <ComboBox Grid.Row="2" Grid.Column="1" Width="210" HorizontalAlignment="Left" ItemsSource="{StaticResource CloseBehaviors}" SelectedItem="{Binding CloseBehaviorChoice,Mode=TwoWay}" AutomationProperties.AutomationId="CloseBehaviorBox">
                   <ComboBox.ItemTemplate>
