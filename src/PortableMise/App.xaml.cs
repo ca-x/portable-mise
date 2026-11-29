@@ -40,6 +40,7 @@ public partial class App : System.Windows.Application
                 return;
             }
             var settings = store.Load();
+            if (settings.LaunchAtStartup) { try { Services.StartupLauncher.SetEnabled(true); } catch { } }
             UiText.Configure(settings.Language);
             PortableMise.Theming.ThemeManager.Apply(settings.Theme);
             var mise = new MiseService(root);

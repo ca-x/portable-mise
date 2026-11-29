@@ -123,6 +123,11 @@ public static class ViewModelTests
         var before = vm.Tools.Single(tool => tool.Name == "node").Version;
         await Execute(vm.RefreshCommand);
         Check(vm.Tools.Count == 1 && vm.Tools[0].Name == "node", "merge keeps existing rows when the source is unchanged");
+        // Launch at startup: registry roundtrip through the view-model property.
+        vm.LaunchAtStartup = true;
+        Check(vm.LaunchAtStartup && Services.StartupLauncher.IsEnabled(), "launch at startup writes the Run entry");
+        vm.LaunchAtStartup = false;
+        Check(!vm.LaunchAtStartup && !Services.StartupLauncher.IsEnabled(), "disabling launch at startup removes the Run entry");
         // FN-01: outdated parsing understands the keyed shape.
         var outdated = MiseService.ParseOutdated("{\"node\":[{\"version\":\"22.1.0\",\"requested_version\":\"22\",\"latest\":\"22.9.0\"}]}");
         Check(outdated.Count == 1 && outdated[0].Latest == "22.9.0" && outdated[0].Requested == "22", "outdated JSON is parsed with requested and latest versions");

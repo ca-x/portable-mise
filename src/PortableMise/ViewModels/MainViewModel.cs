@@ -126,6 +126,23 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
     }
     public bool StopOnInstallFailure { get => Settings.StopOnInstallFailure; set { var copy = Settings.Copy(); copy.StopOnInstallFailure = value; Settings = copy; } }
+    public bool LaunchAtStartup
+    {
+        get => Settings.LaunchAtStartup;
+        set
+        {
+            if (Settings.LaunchAtStartup == value) return;
+            try
+            {
+                Services.StartupLauncher.SetEnabled(value);
+                var copy = Settings.Copy();
+                copy.LaunchAtStartup = value;
+                Settings = copy;
+                StatusText = value ? UiText.T("已开启开机启动。") : UiText.T("已关闭开机启动。");
+            }
+            catch (Exception error) { ReportError(error); }
+        }
+    }
     public event Action<StagedAppUpdate>? ApplicationUpdateReady;
 
     private void MergeTools(IReadOnlyList<ToolInfo> incoming)

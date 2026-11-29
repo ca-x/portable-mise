@@ -32,6 +32,8 @@ public sealed class AppSettings : INotifyPropertyChanged
     /// <summary>"unused" runs mise prune; "newest" keeps the newest AutoPruneKeepCount versions per tool.</summary>
     public string AutoPruneStrategy { get; set; } = "unused";
     public int AutoPruneKeepCount { get; set; } = 1;
+    /// <summary>Launch the app when the user signs in (HKCU Run entry).</summary>
+    public bool LaunchAtStartup { get; set; }
     public DateTimeOffset? LastToolsUpdateUtc { get; set; }
     public DateTimeOffset? LastMiseUpdateUtc { get; set; }
     public DateTimeOffset? LastApplicationCheckUtc { get; set; }

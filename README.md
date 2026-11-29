@@ -2,7 +2,7 @@
 
 适用于 Windows 11 的 mise 桌面工具。可以批量安装和更新开发工具，为不同语言设置版本、安装选项和镜像，并在换机后从原有目录恢复环境。
 
-**下载 v0.5.1**：[Windows x64](https://github.com/ca-x/portable-mise/releases/download/v0.5.1/PortableMise-v0.5.1-win-x64.exe) · [Windows ARM64](https://github.com/ca-x/portable-mise/releases/download/v0.5.1/PortableMise-v0.5.1-win-arm64.exe) · [发布说明与校验文件](https://github.com/ca-x/portable-mise/releases/tag/v0.5.1)
+**下载 v0.6.0**：[Windows x64](https://github.com/ca-x/portable-mise/releases/download/v0.6.0/PortableMise-v0.6.0-win-x64.exe) · [Windows ARM64](https://github.com/ca-x/portable-mise/releases/download/v0.6.0/PortableMise-v0.6.0-win-arm64.exe) · [发布说明与校验文件](https://github.com/ca-x/portable-mise/releases/tag/v0.6.0)
 
 按设备架构下载单个 EXE。运行需要 [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0)。
 
@@ -92,6 +92,8 @@ mise 根目录与工具数据目录支持自定义。程序目录内的路径保
 工具更新、mise 自身更新、桌面程序更新分别有自动开关，默认关闭。自动任务仅在程序运行时执行；最小化或关闭到托盘后仍可执行，真正退出后停止。失败后有重试间隔，不会每秒循环请求。可从托盘重新打开或彻底退出。
 
 首次点击关闭按钮时会询问退出程序还是收起到托盘；勾选“记住我的选择”后保存偏好。设置中的“关闭按钮”可选每次询问、退出程序、收起到托盘。最小化按钮是独立行为；托盘菜单“退出程序”始终直接退出。
+
+设置中的“开机启动”可让程序在登录 Windows 时自动启动（写入当前用户的 Run 注册表项，关闭即移除；程序目录搬迁后重新开启或下次启动会自动纠正路径）。
 
 ## 构建
 

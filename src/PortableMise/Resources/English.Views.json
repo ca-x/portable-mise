@@ -175,5 +175,10 @@
   "没有需要清理的历史版本。": "No historical versions need cleaning.",
   "自动清理 {0} 个历史版本：{1}": "Auto-cleaned {0} historical versions: {1}",
   "自动清理设置已保存。": "Auto-cleanup settings saved.",
-  "正在保存…": "Saving…"
+  "正在保存…": "Saving…",
+  "开机启动": "Launch at startup",
+  "登录 Windows 时自动启动": "Start automatically when you sign in to Windows",
+  "已开启开机启动。": "Launch at startup enabled.",
+  "已关闭开机启动。": "Launch at startup disabled.",
+  "未找到当前程序文件，无法设置开机启动。": "The application executable was not found; cannot enable launch at startup."
 }
