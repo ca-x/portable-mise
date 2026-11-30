@@ -38,7 +38,6 @@ public sealed partial class MainViewModel
     private string toolInstallStatus = UiText.T("等待安装");
     private string toolInstallLine = "";
     private bool specCompletionOpen;
-    private int completionIndex;
     private string specError = "";
 
     public sealed record CompletionItem(string Title, string Subtitle, string Insert);
@@ -58,7 +57,6 @@ public sealed partial class MainViewModel
     }
     public ICommand QueueToolsCommand { get; private set; } = null!;
     public ICommand RetryFailedToolsCommand { get; private set; } = null!;
-    public ICommand SmartEnterCommand { get; private set; } = null!;
     public ICommand CloseCompletionCommand { get; private set; } = null!;
     public ICommand EnqueueQuickToolCommand { get; private set; } = null!;
     public ICommand UninstallToolCommand { get; private set; } = null!;
@@ -78,7 +76,6 @@ public sealed partial class MainViewModel
     public string ToolInstallLine { get => toolInstallLine; private set => Set(ref toolInstallLine, value); }
     public ObservableCollection<CompletionItem> SpecCompletions { get; } = [];
     public bool IsSpecCompletionOpen { get => specCompletionOpen; set => Set(ref specCompletionOpen, value); }
-    public int CompletionIndex { get => completionIndex; set => Set(ref completionIndex, Math.Clamp(value, 0, Math.Max(SpecCompletions.Count - 1, 0))); }
     public string SpecError { get => specError; private set => Set(ref specError, value); }
     public IReadOnlyList<CoreToolDefinition> QuickToolChoices { get; private set; } = [];
 
@@ -92,7 +89,6 @@ public sealed partial class MainViewModel
         RetryFailedToolsCommand = new AsyncCommand(
             () => RunOperationAsync("安装开发工具", InstallQueuedToolsAsync), ReportError,
             () => CanOperate && IsInstalled && QueuedTools.Any(item => item.State == QueueItemState.Failed));
-        SmartEnterCommand = new RelayCommand(() => { if (!CommitCompletion()) QueueFromEditor(); });
         CloseCompletionCommand = new RelayCommand(CloseCompletion);
         EnqueueQuickToolCommand = new QueueItemStringCommand(spec => TryAction(() => AddToQueue(spec)));
         UninstallToolCommand = new ToolRowCommand(tool => RunOperationAsync("卸载工具版本", async (s, ct) =>
@@ -475,21 +471,27 @@ public sealed partial class MainViewModel
 
     private void ScheduleCompletionUpdate()
     {
+        CloseCompletion();
         if (completionDebounce == null)
         {
             completionDebounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
             completionDebounce.Tick += async (_, _) => { completionDebounce.Stop(); await UpdateCompletionAsync(); };
         }
-        completionDebounce.Stop();
         completionDebounce.Start();
     }
 
-    private void CloseCompletion() { IsSpecCompletionOpen = false; SpecCompletions.Clear(); }
+    private void CloseCompletion()
+    {
+        completionDebounce?.Stop();
+        completionCts?.Cancel();
+        IsSpecCompletionOpen = false;
+        SpecCompletions.Clear();
+    }
 
     private async Task UpdateCompletionAsync()
     {
         completionCts?.Cancel();
-        var cts = new CancellationTokenSource();
+        using var cts = new CancellationTokenSource();
         completionCts = cts;
         try
         {
@@ -524,13 +526,22 @@ public sealed partial class MainViewModel
                     matches = versions.Take(5).ToList();
                 candidates = matches.Select(version => new CompletionItem(version, name + "@" + version, ReplaceLastToken(input, name + "@" + version))).ToList();
             }
+            cts.Token.ThrowIfCancellationRequested();
             SpecCompletions.Clear();
             foreach (var item in candidates) SpecCompletions.Add(item);
-            CompletionIndex = 0;
             IsSpecCompletionOpen = candidates.Count > 0;
         }
         catch (OperationCanceledException) { }
-        catch (Exception error) { Log(UiText.F("补全不可用：{0}", error.Message)); CloseCompletion(); }
+        catch (Exception error)
+        {
+            if (cts.IsCancellationRequested) return;
+            Log(UiText.F("补全不可用：{0}", error.Message));
+            CloseCompletion();
+        }
+        finally
+        {
+            if (ReferenceEquals(completionCts, cts)) completionCts = null;
+        }
     }
 
     private async Task<string[]> GetRemoteVersionsAsync(string name, CancellationToken cancellationToken)
@@ -561,13 +572,11 @@ public sealed partial class MainViewModel
         return input[..start] + insertion;
     }
 
-    public void MoveCompletion(int delta) { if (SpecCompletions.Count == 0) return; CompletionIndex = (CompletionIndex + delta + SpecCompletions.Count) % SpecCompletions.Count; }
-
-    /// <summary>Commits the highlighted candidate; returns false when the popup is closed so Enter can queue instead.</summary>
-    public bool CommitCompletion()
+    internal bool ApplyCompletion(CompletionItem item)
     {
-        if (!IsSpecCompletionOpen || SpecCompletions.Count == 0) return false;
-        ToolSpecification = SpecCompletions[Math.Clamp(CompletionIndex, 0, SpecCompletions.Count - 1)].Insert;
+        if (!IsSpecCompletionOpen || !SpecCompletions.Contains(item)) return false;
+        ToolSpecification = item.Insert;
+        CloseCompletion();
         return true;
     }
 

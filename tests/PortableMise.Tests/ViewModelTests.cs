@@ -69,6 +69,26 @@ public static class ViewModelTests
             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
         }
         Check(vm.LogText.Contains(UiText.T("安装开发工具")), "buffered log lines flush to the terminal text");
+        vm.ToolSpecification = "codex";
+        vm.SpecCompletions.Add(new("codex", "Coding agent", "codex"));
+        vm.IsSpecCompletionOpen = true;
+        vm.QueueToolsCommand.Execute(null);
+        Check(vm.QueuedTools.SingleOrDefault()?.Request.Specification == "codex" &&
+              vm.ToolSpecification.Length == 0 && !vm.IsSpecCompletionOpen,
+            "Enter queues the typed tool in one step with a suggestion open");
+        vm.RemoveQueuedToolCommand.Execute(vm.QueuedTools.Single());
+        vm.ToolSpecification = "node@22 co";
+        var suggestion = new MainViewModel.CompletionItem("codex", "Coding agent", "node@22 codex");
+        vm.SpecCompletions.Add(suggestion);
+        vm.IsSpecCompletionOpen = true;
+        Check(vm.ApplyCompletion(suggestion) && vm.ToolSpecification == "node@22 codex" &&
+              !vm.IsSpecCompletionOpen && vm.QueuedTools.Count == 0,
+            "accepting a suggestion fills the editor and preserves earlier tool specs");
+        vm.ToolSpecification += "@1.2.3";
+        vm.QueueToolsCommand.Execute(null);
+        Check(vm.QueuedTools.Select(tool => tool.Request.Specification).SequenceEqual(["node@22", "codex@1.2.3"]),
+            "a completed suggestion can be edited before queuing");
+        foreach (var tool in vm.QueuedTools.ToArray()) vm.RemoveQueuedToolCommand.Execute(tool);
         vm.ToolSpecification = "rust[mr_boxington=true]@stable mr-boxington go@1.26";
         vm.QueueToolsCommand.Execute(null);
         vm.RemoveQueuedToolCommand.Execute(vm.QueuedTools.Last());
